@@ -30,6 +30,7 @@ build:
 	python3 scripts/anchor_headings.py docs
 	python3 scripts/post-build.py
 	python3 scripts/og_images.py
+	python3 scripts/check-seo.py docs https://audioanalyser.pro
 	scripts/audit.sh
 
 # The site lives under /audioanalyser.github.io/ on sebastienrousseau.com,
