@@ -1,5 +1,5 @@
 # RFC 9116 Coordinated Vulnerability Disclosure Metadata
-Contact: mailto:sebastian.rousseau@gmail.com
+Contact: https://github.com/sebastienrousseau/audioanalyser.github.io/security/advisories/new
 Expires: 2027-12-31T00:00:00.000Z
 Preferred-Languages: en, fr
 Canonical: https://audioanalyser.pro/.well-known/security.txt

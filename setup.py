@@ -26,7 +26,7 @@ with open('README.md', 'r', encoding='utf-8') as f:
 
 setup(
     author="Sebastien Rousseau",
-    author_email="sebastian.rousseau@gmail.com",
+    author_email="sebastienrousseau@users.noreply.github.com",
     description="""
         Audio Analyser: Transform call recordings into actionable insights
         using Microsoft Azure AI. Advanced transcription and analysis for
