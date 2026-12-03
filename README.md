@@ -203,7 +203,7 @@ make serve       # build and serve on http://127.0.0.1:8000/audioanalyser.github
 make screenshot  # render static/images/screenshot.png from the build
 ```
 
-`make build` needs ssg 0.0.69 or newer, Python 3.11 or newer and Chrome or
+`make build` needs ssg 0.0.77 or newer, Python 3.11 or newer and Chrome or
 Chromium (set `CHROME`). `.github/workflows/ci.yml` tests and lints the
 application; `quality-gate.yml` builds the website on pull requests and
 `pages.yml` builds and deploys it from `main`.

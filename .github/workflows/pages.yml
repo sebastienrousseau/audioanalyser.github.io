@@ -16,10 +16,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SSG_VERSION: "0.0.69"
-  # SHA-256 of ssg-v0.0.69-x86_64-unknown-linux-musl.tar.gz, as published
+  SSG_VERSION: "0.0.77"
+  # SHA-256 of ssg-v0.0.77-x86_64-unknown-linux-musl.tar.gz, as published
   # with the release; the build stops if the download differs.
-  SSG_SHA256: "a8b1bd72bc607a58ddb57299fac0107da6cc5b08ed4723b79b8f337f0248ba46"
+  SSG_SHA256: "4e2633b0eb55bdfeac9f585e1b1f32a8f5d4b12fcf6eaaa36593982db5a55452"
 
 jobs:
   build:
