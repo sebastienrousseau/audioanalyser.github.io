@@ -36,8 +36,8 @@ setup(
     long_description_content_type="text/markdown",
     license="Apache Software License",
     name='audioanalyser',
-    version='0.0.6',
-    url='https://audioanalyser.co',
+    version='0.0.8',
+    url='https://audioanalyser.pro',
     packages=find_packages(),
     install_requires=[
         'azure-cognitiveservices-speech>=1.34.0',
