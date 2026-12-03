@@ -198,7 +198,7 @@ Ollama tests (`pytest -m integration` runs them).
 The website:
 
 ```bash
-make build       # contrast, ssg build, anchors, post-build checks, og images, ssg audit
+make build       # contrast, ssg build, anchors, post-build checks, og images, URL checks, ssg audit
 make serve       # build and serve on http://127.0.0.1:8000/audioanalyser.github.io/
 make screenshot  # render static/images/screenshot.png from the build
 ```
@@ -207,6 +207,13 @@ make screenshot  # render static/images/screenshot.png from the build
 Chromium (set `CHROME`). `.github/workflows/ci.yml` tests and lints the
 application; `quality-gate.yml` builds the website on pull requests and
 `pages.yml` builds and deploys it from `main`.
+
+`_layouts/` is a copy of `themes/audioanalyser` in
+[ssg-themes.github.io](https://github.com/sebastienrousseau/ssg-themes.github.io).
+Change a layout there first, then run `make theme-sync
+THEME_DIR=<checkout>/themes/audioanalyser` here and bump `THEME_SHA` in
+`.github/workflows/quality-gate.yml` in the same pull request; CI fails
+when the two differ.
 
 ---
 
