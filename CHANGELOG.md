@@ -42,5 +42,12 @@ described on the
   from a promotional banner the pages never had.
 - Website: the `.section` padding no longer reaches the highlighter's
   bracket spans inside code blocks.
+- The package version reads 0.0.8 in `setup.cfg`, `setup.py`,
+  `pyproject.toml`, `audioanalyser/__init__.py` and `VERSION`; the first
+  four still said 0.0.6 after v0.0.7, and the release job reads
+  `setup.cfg`. The package homepage is audioanalyser.pro, not .co.
+- Website: `make serve` serves the site from the root, as audioanalyser.pro
+  does, and the README links point there rather than at the old
+  `/audioanalyser.github.io/` path, which now redirects.
 
 [0.0.8]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.7...feat/v0.0.8

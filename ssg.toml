@@ -1,7 +1,6 @@
 # Site configuration for the Audio Analyser website, built with `make build`.
-# The paths are relative to the repository root. The site is a GitHub
-# Pages project site, served under /audioanalyser.github.io/ on the
-# owner's domain, so base_url carries that path.
+# The paths are relative to the repository root. GitHub Pages serves the
+# site at the root of its custom domain, audioanalyser.pro.
 
 site_name = "Audio Analyser"
 site_title = "Audio Analyser: speech-to-text and text analysis with Azure AI"

@@ -10,7 +10,7 @@ help:
 	@echo "make install    - install the application's Python dependencies"
 	@echo "make run        - run the application (python -m audioanalyser)"
 	@echo "make build      - build the website into docs/ and run every check"
-	@echo "make serve      - build, then serve the site on http://127.0.0.1:8000/audioanalyser.github.io/"
+	@echo "make serve      - build, then serve the site on http://127.0.0.1:8000/"
 	@echo "make screenshot - render static/images/screenshot.png from the build"
 	@echo "make theme-sync THEME_DIR=<ssg-themes>/themes/audioanalyser - copy _layouts/ from the theme"
 	@echo "make clean      - remove Python and website build output"
@@ -34,11 +34,10 @@ build:
 	python3 scripts/check-seo.py docs https://audioanalyser.pro
 	scripts/audit.sh
 
-# The site lives under /audioanalyser.github.io/ on sebastienrousseau.com,
-# so it is served under the same path locally.
+# The site lives at the root of audioanalyser.pro, so it is served from
+# the root locally too.
 serve: build
-	rm -rf .serve && mkdir -p .serve && ln -s "$(CURDIR)/docs" .serve/audioanalyser.github.io
-	python3 -m http.server 8000 --bind 127.0.0.1 --directory .serve
+	python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 screenshot: build
 	scripts/screenshot.sh
@@ -53,4 +52,4 @@ theme-sync:
 	@git --no-pager diff --stat -- _layouts
 
 clean:
-	rm -rf __pycache__ build/ dist/ *.egg-info docs public .cache .serve
+	rm -rf __pycache__ build/ dist/ *.egg-info docs public .cache
