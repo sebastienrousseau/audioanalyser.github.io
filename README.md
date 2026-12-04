@@ -106,7 +106,7 @@ python -m audioanalyser -s                # dashboard on http://127.0.0.1:8080/
 | :--- | :--- | :--- |
 | `audioanalyser/` | The Python application and its command line | Processing recordings |
 | `dashboard/` | The web UI the `-s` server serves on port 8080 | Working from a browser |
-| `_posts/`, `_layouts/` | The website, built with Static Site Generator and the Prism theme | Changing the website |
+| `_posts/`, `_layouts/` | The website, built with Static Site Generator and the `audioanalyser` theme, which is built on Prism | Changing the website |
 
 ---
 

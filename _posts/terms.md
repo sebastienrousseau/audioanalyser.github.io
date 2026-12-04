@@ -26,8 +26,8 @@ come with no warranty.
 ## Which licence applies to this website?
 
 The website's source lives in the same
-[repository](https://github.com/sebastienrousseau/audioanalyser.github.io) under the same terms. Its theme, Prism, is
-MIT-licensed.
+[repository](https://github.com/sebastienrousseau/audioanalyser.github.io) under the same terms. Its theme is built on
+Prism, which is MIT-licensed.
 
 ## What about Azure and the language-model providers?
 
