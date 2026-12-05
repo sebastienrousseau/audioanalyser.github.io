@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install ssg
         run: |
@@ -38,6 +40,28 @@ jobs:
       # JSON-LD, CSP/SRI, links, metadata, feeds, images...).
       - name: Build and audit
         run: make build
+
+      # Fails when mise.toml's ssg pin is not the latest release, differs
+      # from SSG_VERSION in a workflow, or did not build docs/.
+      - name: Check the ssg pin
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/check-ssg-pin.py
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      # axe-core in a real browser over every built page; fails on any
+      # violation (ssg's WCAG gate reads the HTML without rendering it).
+      - name: Accessibility (axe-core, rendered)
+        run: |
+          npm install --no-save puppeteer-core@23 axe-core@4
+          ( cd docs && python3 -m http.server 8099 >/tmp/httpd.log 2>&1 & )
+          sleep 3
+          CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium-browser || command -v chromium)"
+          CHROME_PATH="$CHROME_PATH" node scripts/a11y-axe.mjs http://localhost:8099 docs
 
   # The layouts come from themes/audioanalyser in ssg-themes.github.io.
   # Check the theme out at a pinned commit and fail when the committed

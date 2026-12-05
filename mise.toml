@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Tools for building the website. CI installs the same ssg release from
+# its checksummed archive; scripts/check-ssg-pin.py keeps the two in step.
+[tools]
+"cargo:ssg" = "0.0.77"
