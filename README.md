@@ -17,7 +17,7 @@ Releases adhere strictly to https://github.com/sebastienrousseau/passmcp/release
 <p align="center">
   <a href="https://github.com/sebastienrousseau/audioanalyser.github.io/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/audioanalyser.github.io/ci.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
   <a href="https://github.com/sebastienrousseau/audioanalyser.github.io/releases"><img src="https://img.shields.io/github/v/release/sebastienrousseau/audioanalyser.github.io?style=for-the-badge&logo=github" alt="Release" height="28" /></a>
-  <a href="https://audioanalyser.pro/"><img src="https://img.shields.io/website?url=https%3A%2F%2Faudioanalyser.pro%2F&style=for-the-badge&labelColor=555555&label=website" alt="Website" height="28" /></a>
+  <a href="https://audioanalyser.co/"><img src="https://img.shields.io/website?url=https%3A%2F%2Faudioanalyser.co%2F&style=for-the-badge&labelColor=555555&label=website" alt="Website" height="28" /></a>
   <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
 </p>
 
@@ -158,7 +158,7 @@ Not published: no benchmarks have been measured.
 
 Settings are environment variables, normally in a `.env` file;
 `env.example` documents most of them. The full list, by module, is on the
-website's [reference page](https://audioanalyser.pro/documentation/).
+website's [reference page](https://audioanalyser.co/documentation/).
 `LLM_PROVIDER` picks the recommendation backend and `LLM_MODEL` overrides
 its default model.
 
@@ -203,10 +203,21 @@ make serve       # build and serve on http://127.0.0.1:8000/
 make screenshot  # render static/images/screenshot.png from the build
 ```
 
-`make build` needs ssg 0.0.77 or newer, Python 3.11 or newer and Chrome or
-Chromium (set `CHROME`). `.github/workflows/ci.yml` tests and lints the
-application; `quality-gate.yml` builds the website on pull requests and
-`pages.yml` builds and deploys it from `main`.
+`make build` needs the ssg pinned in `mise.toml` (`mise install`), Python
+3.11 or newer and Chrome or Chromium (set `CHROME`).
+`.github/workflows/ci.yml` tests and lints the application, and
+`quality-gate.yml` builds the website on pull requests.
+`scripts/check-ssg-pin.py` fails when the pin is not the latest ssg
+release or differs from the version the workflows install.
+
+The website is served from Cloudflare Workers static assets
+(`wrangler.jsonc`, `.github/workflows/deploy-cloudflare.yml`): a pull
+request dry-runs the deploy, a push to a `feat/**` branch builds and
+deploys a preview to workers.dev, and a push to `main` builds and deploys
+audioanalyser.co. `worker/index.js` answers a missing path with the 404
+page and a 404 status, and sends www.audioanalyser.co and the former
+audioanalyser.pro to the same path on audioanalyser.co with a 301.
+`npx wrangler dev` serves `docs/` as production does.
 
 `_layouts/` is a copy of `themes/audioanalyser` in
 [ssg-themes.github.io](https://github.com/sebastienrousseau/ssg-themes.github.io).
@@ -231,7 +242,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 
 ## Documentation
 
-- The website: <https://audioanalyser.pro/>
+- The website: <https://audioanalyser.co/>
 - Environment variables: [`env.example`](env.example)
 - Releases: <https://github.com/sebastienrousseau/audioanalyser.github.io/releases>
 - Third-party licences for the website theme: [`LICENSES/`](LICENSES/)
@@ -244,7 +255,7 @@ Releases are tagged `v0.0.x` and step by 0.0.1; any release may change the
 command line or configuration. The website keeps the page URLs that still
 have content: `/about/`, `/accessibility/`, `/contact/`, `/documentation/`,
 `/features/`, `/made-with-ssg/`, `/privacy/` and `/terms/`, under
-`https://audioanalyser.pro/`.
+`https://audioanalyser.co/`.
 
 ---
 

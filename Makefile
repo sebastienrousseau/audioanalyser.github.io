@@ -31,11 +31,11 @@ build:
 	python3 scripts/anchor_headings.py docs
 	python3 scripts/post-build.py
 	python3 scripts/og_images.py
-	python3 scripts/check-seo.py docs https://audioanalyser.pro
+	python3 scripts/check-seo.py docs https://audioanalyser.co
 	scripts/audit.sh
 
-# The site lives at the root of audioanalyser.pro, so it is served from
-# the root locally too.
+# The site lives at the root of audioanalyser.co, so it is served from
+# the root locally too. `npx wrangler dev` serves docs/ as production does.
 serve: build
 	python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 

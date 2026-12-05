@@ -28,7 +28,20 @@ described on the
   round mode control, masthead links at least 44px wide (WCAG 2.5.5),
   a Display P3 block for the accent and focus colours, and the theme's
   code comment colour, which follows the mode toggle.
-- Website: built with ssg 0.0.77 (was 0.0.69), the latest release.
+- Website: built with ssg 0.0.77 (was 0.0.69), the latest release,
+  pinned in `mise.toml`; `scripts/check-ssg-pin.py` fails when the pin
+  is not the latest release or a workflow installs another version.
+- Website: served at audioanalyser.co from Cloudflare Workers instead of
+  GitHub Pages at audioanalyser.pro. `deploy-cloudflare.yml` builds the
+  site and deploys a workers.dev preview from `feat/**` branches and
+  production from `main`. `worker/index.js` sends www.audioanalyser.co,
+  audioanalyser.pro and www.audioanalyser.pro to the same path on
+  audioanalyser.co with a 301, and answers a missing path with the 404
+  page and a 404 status. The package homepage and every site URL use
+  audioanalyser.co.
+- Website: no `CNAME`, `404.html` or 404-page feeds and sitemap in the
+  build; they were GitHub Pages files or ssg by-products.
+- CI: axe-core runs over every built page.
 - Dependencies: Dependabot #70 to #72, #75, #76 and #79 folded in;
   `requirements.txt` is exported from the lock again, and `tqdm`, which
   the recorder imports, is declared.
@@ -45,9 +58,13 @@ described on the
 - The package version reads 0.0.8 in `setup.cfg`, `setup.py`,
   `pyproject.toml`, `audioanalyser/__init__.py` and `VERSION`; the first
   four still said 0.0.6 after v0.0.7, and the release job reads
-  `setup.cfg`. The package homepage is audioanalyser.pro, not .co.
-- Website: `make serve` serves the site from the root, as audioanalyser.pro
+  `setup.cfg`.
+- Website: `make serve` serves the site from the root, as audioanalyser.co
   does, and the README links point there rather than at the old
   `/audioanalyser.github.io/` path, which now redirects.
+- Website: axe-core found three WCAG failures that `ssg audit` missed:
+  the About page's facts table had empty column headers, and the
+  Documentation page's four scrollable tables shared one label. The
+  table has headers, and post-build names each table after its heading.
 
 [0.0.8]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.7...feat/v0.0.8

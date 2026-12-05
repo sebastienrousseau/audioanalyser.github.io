@@ -7,9 +7,9 @@
 - Replaces the dev-server origin ssg leaves in some links with base_url.
 - Writes one sitemap.xml for the whole site, dated by the last commit,
   so a rebuild of the same commit produces the same file.
-- Writes llms.txt (and CNAME when the site is served at the root of its
-  own domain), and copies robots.txt, .well-known/, static/ (site files
-  such as a logo) and 404.html into the output.
+- Writes llms.txt, and copies robots.txt, .well-known/ and static/ (site
+  files such as a logo) into the output. The 404 page stays at /404/:
+  worker/index.js serves it, with a 404 status, for any missing path.
 - Works when base_url has a path, as on a GitHub Pages project site:
   every root-relative link then starts with that path.
 - Fails the build unless ssg's own 10-pillar quality gate passed 10/10.
@@ -17,6 +17,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -53,6 +54,31 @@ def source_date(page: Path) -> str:
     return out.stdout.strip() or last_commit_date()
 
 
+TABLE_REGION = 'role="region" aria-label="Table, scrollable horizontally"'
+HEADING = re.compile(r"<h([2-4])\b[^>]*>(.*?)</h\1>", flags=re.DOTALL)
+
+
+def label_table_regions(text: str) -> str:
+    """Name each scrollable table after the heading above it.
+
+    ssg gives every table wrapper the same label, and a page with two or
+    more then has regions screen readers cannot tell apart (axe
+    landmark-unique).
+    """
+    if text.count(TABLE_REGION) < 2:
+        return text
+    used: dict[str, int] = {}
+
+    def label(m: re.Match) -> str:
+        heads = HEADING.findall(text, 0, m.start())
+        name = html.unescape(re.sub(r"<[^>]+>", "", heads[-1][1])).strip() if heads else "Table"
+        used[name] = used.get(name, 0) + 1
+        suffix = f" {used[name]}" if used[name] > 1 else ""
+        return f'role="region" aria-label="{html.escape(name)}{suffix}, table, scrollable horizontally"'
+
+    return re.sub(re.escape(TABLE_REGION), label, text)
+
+
 def fix_page(page: Path) -> str | None:
     text = page.read_text(encoding="utf-8")
     for dev in ("http://127.0.0.1:8000", "http://localhost:8000"):
@@ -72,6 +98,7 @@ def fix_page(page: Path) -> str | None:
     # dateModified: the last commit to the page's source, next to the
     # datePublished the layout prints, so freshness is machine-readable.
     text = re.sub(r'("datePublished": "[^"]*")', rf'\1,\n            "dateModified": "{source_date(page)}"', text, count=1)
+    text = label_table_regions(text)
     page.write_text(text, encoding="utf-8")
     return url
 
@@ -142,17 +169,12 @@ def main() -> None:
     shutil.copytree(".well-known", OUT / ".well-known", dirs_exist_ok=True)
     if Path("static").is_dir():
         shutil.copytree("static", OUT, dirs_exist_ok=True)
-    # GitHub Pages serves /404.html for a missing page; every link in it
-    # is root-relative, so a copy of the built 404 page works there.
-    if (OUT / "404" / "index.html").is_file():
-        shutil.copy2(OUT / "404" / "index.html", OUT / "404.html")
-    # A project site under a path is served from its owner's domain, which
-    # its own repository configures; a CNAME here would claim that domain.
-    if not PREFIX:
-        domain = BASE.split("://", 1)[1]
-        (OUT / "CNAME").write_text(domain + "\n", encoding="utf-8")
-    else:
-        (OUT / "CNAME").unlink(missing_ok=True)
+    # ssg writes an empty CNAME, a GitHub Pages file Cloudflare does not
+    # read, and gives the 404 page its own feeds, sitemap and manifest;
+    # only its page belongs on the site.
+    (OUT / "CNAME").unlink(missing_ok=True)
+    for extra in ("manifest.json", "news-sitemap.xml", "robots.txt", "rss.xml", "sitemap.xml"):
+        (OUT / "404" / extra).unlink(missing_ok=True)
     pages = "".join(f"- [{t}]({u})\n" for u, t in entries)
     (OUT / "llms.txt").write_text(
         f"# {CONFIG['site_name']}\n\n> {CONFIG['site_description']}\n\n## Pages\n\n{pages}", encoding="utf-8"

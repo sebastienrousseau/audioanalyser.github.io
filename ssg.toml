@@ -1,11 +1,11 @@
 # Site configuration for the Audio Analyser website, built with `make build`.
-# The paths are relative to the repository root. GitHub Pages serves the
-# site at the root of its custom domain, audioanalyser.pro.
+# The paths are relative to the repository root. Cloudflare Workers serves
+# the site at the root of its domain, audioanalyser.co (wrangler.jsonc).
 
 site_name = "Audio Analyser"
 site_title = "Audio Analyser: speech-to-text and text analysis with Azure AI"
 site_description = "Audio Analyser is an open-source Python command-line tool that records audio, transcribes it with Azure AI Speech, analyses the text with Azure AI Language and writes recommendations with a choice of language model."
-base_url = "https://audioanalyser.pro"
+base_url = "https://audioanalyser.co"
 language = "en-GB"
 
 content_dir = "_posts"
@@ -21,7 +21,7 @@ ai_plugin = true
 [agents.mcp]
 enabled = true
 
-# Security headers for hosts that read `_headers`. GitHub Pages ignores the
-# file; it is kept so the same build deploys elsewhere with the headers.
+# Security headers in docs/_headers, which Cloudflare Workers applies to
+# every response.
 [edge_headers]
 targets = ["netlify", "cloudflare"]

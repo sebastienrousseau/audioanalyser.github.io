@@ -2,5 +2,5 @@
 Contact: https://github.com/sebastienrousseau/audioanalyser.github.io/security/advisories/new
 Expires: 2027-12-31T00:00:00.000Z
 Preferred-Languages: en, fr
-Canonical: https://audioanalyser.pro/.well-known/security.txt
+Canonical: https://audioanalyser.co/.well-known/security.txt
 Policy: https://github.com/sebastienrousseau/audioanalyser.github.io/security/policy

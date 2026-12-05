@@ -126,7 +126,7 @@ def main(argv):
         description="Check built HTML for Ahrefs URL defects."
     )
     cli.add_argument("site_dir", nargs="?", default="docs", type=pathlib.Path)
-    cli.add_argument("base_url", nargs="?", default="https://audioanalyser.pro")
+    cli.add_argument("base_url", nargs="?", default="https://audioanalyser.co")
     args = cli.parse_args(argv[1:])
     site_dir = args.site_dir
     errors = check(site_dir, args.base_url)
