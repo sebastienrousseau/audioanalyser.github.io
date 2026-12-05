@@ -22,7 +22,7 @@ lead: "From the repository's merged pull requests. The full history is on GitHub
   `pyproject.toml` so affected versions cannot resolve.
 - **Least-privilege CI token:** the Python workflow reads by default and
   only the release job writes.
-- **This website** rebuilt with Static Site Generator 0.0.69, deployed by
+- **This website** rebuilt with Static Site Generator 0.0.77, deployed by
   GitHub Actions.
 
 ## Earlier in 2026

@@ -49,7 +49,7 @@ the GitHub Actions, and CodeQL scans the code.
 
 ## How do I report a vulnerability?
 
-Email **sebastian.rousseau@gmail.com**, the address in the repository's
+Use [GitHub private vulnerability reporting](https://github.com/sebastienrousseau/audioanalyser.github.io/security/advisories/new), as the repository's
 [security policy](https://github.com/sebastienrousseau/audioanalyser.github.io/security/policy). Do not open a public issue.
 Machine-readable contact details are in
 [security.txt](/.well-known/security.txt).

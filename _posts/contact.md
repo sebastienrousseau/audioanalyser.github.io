@@ -16,7 +16,7 @@ headline: "Get in touch"
 lead: "For bugs and feature requests, a GitHub issue reaches the maintainer and helps the next person with the same question."
 ---
 - **Bugs and feature requests:** [open an issue](https://github.com/sebastienrousseau/audioanalyser.github.io/issues).
-- **Security problems:** email sebastian.rousseau@gmail.com, as the
+- **Security problems:** use [GitHub private reporting](https://github.com/sebastienrousseau/audioanalyser.github.io/security/advisories/new), as the
   [security page](/security/) explains. Do not use this form or a public
   issue.
 - **Anything else:** use the form below.

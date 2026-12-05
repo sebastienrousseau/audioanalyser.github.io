@@ -17,7 +17,7 @@ Releases adhere strictly to https://github.com/sebastienrousseau/passmcp/release
 <p align="center">
   <a href="https://github.com/sebastienrousseau/audioanalyser.github.io/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/audioanalyser.github.io/ci.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
   <a href="https://github.com/sebastienrousseau/audioanalyser.github.io/releases"><img src="https://img.shields.io/github/v/release/sebastienrousseau/audioanalyser.github.io?style=for-the-badge&logo=github" alt="Release" height="28" /></a>
-  <a href="https://sebastienrousseau.com/audioanalyser.github.io/"><img src="https://img.shields.io/website?url=https%3A%2F%2Fsebastienrousseau.com%2Faudioanalyser.github.io%2F&style=for-the-badge&labelColor=555555&label=website" alt="Website" height="28" /></a>
+  <a href="https://audioanalyser.pro/"><img src="https://img.shields.io/website?url=https%3A%2F%2Faudioanalyser.pro%2F&style=for-the-badge&labelColor=555555&label=website" alt="Website" height="28" /></a>
   <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
 </p>
 
@@ -106,7 +106,7 @@ python -m audioanalyser -s                # dashboard on http://127.0.0.1:8080/
 | :--- | :--- | :--- |
 | `audioanalyser/` | The Python application and its command line | Processing recordings |
 | `dashboard/` | The web UI the `-s` server serves on port 8080 | Working from a browser |
-| `_posts/`, `_layouts/` | The website, built with Static Site Generator and the Prism theme | Changing the website |
+| `_posts/`, `_layouts/` | The website, built with Static Site Generator and the `audioanalyser` theme, which is built on Prism | Changing the website |
 
 ---
 
@@ -158,7 +158,7 @@ Not published: no benchmarks have been measured.
 
 Settings are environment variables, normally in a `.env` file;
 `env.example` documents most of them. The full list, by module, is on the
-website's [reference page](https://sebastienrousseau.com/audioanalyser.github.io/documentation/).
+website's [reference page](https://audioanalyser.pro/documentation/).
 `LLM_PROVIDER` picks the recommendation backend and `LLM_MODEL` overrides
 its default model.
 
@@ -198,15 +198,22 @@ Ollama tests (`pytest -m integration` runs them).
 The website:
 
 ```bash
-make build       # contrast, ssg build, anchors, post-build checks, og images, ssg audit
-make serve       # build and serve on http://127.0.0.1:8000/audioanalyser.github.io/
+make build       # contrast, ssg build, anchors, post-build checks, og images, URL checks, ssg audit
+make serve       # build and serve on http://127.0.0.1:8000/
 make screenshot  # render static/images/screenshot.png from the build
 ```
 
-`make build` needs ssg 0.0.69 or newer, Python 3.11 or newer and Chrome or
+`make build` needs ssg 0.0.77 or newer, Python 3.11 or newer and Chrome or
 Chromium (set `CHROME`). `.github/workflows/ci.yml` tests and lints the
 application; `quality-gate.yml` builds the website on pull requests and
 `pages.yml` builds and deploys it from `main`.
+
+`_layouts/` is a copy of `themes/audioanalyser` in
+[ssg-themes.github.io](https://github.com/sebastienrousseau/ssg-themes.github.io).
+Change a layout there first, then run `make theme-sync
+THEME_DIR=<checkout>/themes/audioanalyser` here and bump `THEME_SHA` in
+`.github/workflows/quality-gate.yml` in the same pull request; CI fails
+when the two differ.
 
 ---
 
@@ -224,7 +231,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 
 ## Documentation
 
-- The website: <https://sebastienrousseau.com/audioanalyser.github.io/>
+- The website: <https://audioanalyser.pro/>
 - Environment variables: [`env.example`](env.example)
 - Releases: <https://github.com/sebastienrousseau/audioanalyser.github.io/releases>
 - Third-party licences for the website theme: [`LICENSES/`](LICENSES/)
@@ -237,7 +244,7 @@ Releases are tagged `v0.0.x` and step by 0.0.1; any release may change the
 command line or configuration. The website keeps the page URLs that still
 have content: `/about/`, `/accessibility/`, `/contact/`, `/documentation/`,
 `/features/`, `/made-with-ssg/`, `/privacy/` and `/terms/`, under
-`https://sebastienrousseau.com/audioanalyser.github.io/`.
+`https://audioanalyser.pro/`.
 
 ---
 

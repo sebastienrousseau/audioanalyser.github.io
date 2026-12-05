@@ -12,10 +12,10 @@ permissions:
   contents: read
 
 env:
-  SSG_VERSION: "0.0.69"
-  # SHA-256 of ssg-v0.0.69-x86_64-unknown-linux-musl.tar.gz, as published
+  SSG_VERSION: "0.0.77"
+  # SHA-256 of ssg-v0.0.77-x86_64-unknown-linux-musl.tar.gz, as published
   # with the release; the job stops if the download differs.
-  SSG_SHA256: "a8b1bd72bc607a58ddb57299fac0107da6cc5b08ed4723b79b8f337f0248ba46"
+  SSG_SHA256: "4e2633b0eb55bdfeac9f585e1b1f32a8f5d4b12fcf6eaaa36593982db5a55452"
 
 jobs:
   build:
@@ -38,3 +38,36 @@ jobs:
       # JSON-LD, CSP/SRI, links, metadata, feeds, images...).
       - name: Build and audit
         run: make build
+
+  # The layouts come from themes/audioanalyser in ssg-themes.github.io.
+  # Check the theme out at a pinned commit and fail when the committed
+  # _layouts/ differ from it, so a layout change made here without the
+  # theme change (or the reverse) is caught in review. Bump THEME_SHA in
+  # the same pull request that runs make theme-sync.
+  layouts-theme:
+    name: Layouts match the theme
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      THEME_SHA: "9cc71b851efb609bc8275637ba7761e8a30a19c8"
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out the theme at its pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sebastienrousseau/ssg-themes.github.io
+          ref: ${{ env.THEME_SHA }}
+          path: .theme
+          persist-credentials: false
+
+      - name: Diff _layouts/ against the theme
+        run: |
+          make theme-sync THEME_DIR=.theme/themes/audioanalyser
+          if ! git diff --exit-code -- _layouts || [ -n "$(git status --porcelain -- _layouts)" ]; then
+            echo "::error::_layouts/ differs from themes/audioanalyser at ${THEME_SHA}. Change the theme in ssg-themes.github.io, run make theme-sync, and bump THEME_SHA."
+            exit 1
+          fi

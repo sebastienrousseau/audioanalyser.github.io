@@ -462,7 +462,7 @@
     margin-inline: auto;
   }
 
-  .section {
+  .section:where(:not(pre *)) {
     padding-block: var(--section-y);
   }
 
@@ -1679,6 +1679,47 @@
   background: none;
 }
 
+/* The generator's comment colour follows prefers-color-scheme only, so
+   with the toggle set against the system scheme it lands on the other
+   scheme's surface: 2.08:1 in dark, 2.09:1 in light. --ink-muted follows
+   the toggle and is gated at 7:1 on that surface by contrast.py. */
+.prose pre.highlight .comment {
+  color: var(--ink-muted);
+}
+
+/* ---------------------------------------------------------------------
+   Wide colour (Display P3).
+
+   Only the chromatic tokens are restated, and only where the display can
+   show more. Each keeps its luminance and gains more chroma (about a
+   fifth in light mode; about a tenth in dark mode, where a fifth would
+   leave the P3 gamut), so contrast is unchanged: scripts/contrast.py in
+   ssg-themes checks these values against the same thresholds as the
+   sRGB ones.
+   --------------------------------------------------------------------- */
+@media (color-gamut: p3) {
+  :root,
+  :root[data-theme="light"] {
+    --accent: color(display-p3 0.0016 0.2904 0.6379);
+    --accent-hover: color(display-p3 0.0026 0.2294 0.5049);
+    --focus: color(display-p3 0.0812 0.4303 0.8628);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --accent: color(display-p3 0.5780 0.7718 1.0000);
+      --accent-hover: color(display-p3 0.7817 0.8799 0.9999);
+      --focus: color(display-p3 0.3587 0.6400 0.9998);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --accent: color(display-p3 0.5780 0.7718 1.0000);
+    --accent-hover: color(display-p3 0.7817 0.8799 0.9999);
+    --focus: color(display-p3 0.3587 0.6400 0.9998);
+  }
+}
+
 /* ---------------------------------------------------------------------
    Print.
 
@@ -1910,6 +1951,43 @@ html { scroll-padding-block-start: 5.5rem; }
 /* A consistent proportional rhythm below every heading level. */
 :where(h1, h2, h3, h4, h5, h6) { padding-block-end: 0.35em; }
 .site-footer .footer-credit a { display: inline; min-width: 0; min-height: 0; padding: 0; margin: 0; white-space: nowrap; }
+/* WCAG 2.5.5: a masthead link is at least 44px wide. "FAQ" and "Docs"
+   are narrower than that as text, so the box grows and the word sits
+   in its middle. Below 48rem the links are full-width rows already. */
+.topbar-link { min-inline-size: 2.75rem; }
+@media (min-width: 48.0625rem) {
+  .topbar-links > li > .topbar-link { justify-content: center; }
+}
+
+/* Voxt is the canonical three-state mode control for every theme. */
+#mode-toggle.theme-toggle {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #5d6375;
+  border-radius: 50%;
+  background: #151928;
+  color: #ffffff;
+  box-shadow: none;
+  cursor: pointer;
+  display: flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  line-height: 1;
+  /* This site's skeletonic.min.css styles `.topbar-actions > #mode-toggle`
+     with !important declarations, which beat the unlayered rules here.
+     They read these properties, so the control gets Voxt's shape and
+     colours through them. */
+  --topbar-radius: 50%;
+  --topbar-control-bg: #151928;
+  --topbar-control-border: #5d6375;
+  --topbar-control-fg: #ffffff;
+}
 #mode-toggle .visually-hidden {
   position: absolute;
   width: 1px;
@@ -1923,5 +2001,23 @@ html { scroll-padding-block-start: 5.5rem; }
 }
 #mode-toggle .theme-icon { line-height: 1; }
 #mode-toggle .theme-icon::before { content: "🖥️"; font-size: 1.2rem; }
+:root[data-theme="light"] #mode-toggle.theme-toggle {
+  border-color: #878d9b;
+  background: #f3f4f6;
+  color: #090a0f;
+  --topbar-control-bg: #f3f4f6;
+  --topbar-control-border: #878d9b;
+  --topbar-control-fg: #090a0f;
+}
 :root[data-theme="light"] #mode-toggle .theme-icon::before { content: "☀️"; }
 :root[data-theme="dark"] #mode-toggle .theme-icon::before { content: "🌙"; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) #mode-toggle.theme-toggle {
+    border-color: #878d9b;
+    background: #f3f4f6;
+    color: #090a0f;
+    --topbar-control-bg: #f3f4f6;
+    --topbar-control-border: #878d9b;
+    --topbar-control-fg: #090a0f;
+  }
+}

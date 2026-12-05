@@ -1,0 +1,53 @@
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+
+# Changelog
+
+All notable changes to Audio Analyser and its website are recorded here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and versions step by 0.0.1 per release. Releases before 0.0.8 are
+described on the
+[releases page](https://github.com/sebastienrousseau/audioanalyser.github.io/releases).
+
+## [0.0.8] - Unreleased
+
+### Added
+
+- Website: `scripts/check-seo.py` runs in `make build` and fails on the
+  URL defects Ahrefs Site Audit reports: internal links to `index.html`
+  or `.html`, sitemap entries that are not a page's canonical URL,
+  hreflang and `og:url` values that differ from the canonical, and
+  published URLs on a development host.
+- Website: `make theme-sync`, and a CI job that fails when `_layouts/`
+  differs from `themes/audioanalyser` in ssg-themes.github.io at the
+  pinned commit.
+
+### Changed
+
+- Website: the layouts now come from the `audioanalyser` site theme in
+  ssg-themes.github.io. With them the site takes the gallery's 44px
+  round mode control, masthead links at least 44px wide (WCAG 2.5.5),
+  a Display P3 block for the accent and focus colours, and the theme's
+  code comment colour, which follows the mode toggle.
+- Website: built with ssg 0.0.77 (was 0.0.69), the latest release.
+- Dependencies: Dependabot #70 to #72, #75, #76 and #79 folded in;
+  `requirements.txt` is exported from the lock again, and `tqdm`, which
+  the recorder imports, is declared.
+
+### Fixed
+
+- opentelemetry-api 1.45.3 (GHSA-mf5v-w3w3-f6cg), with a floor so no
+  affected version resolves.
+- Dashboard: the 12 CodeQL `js/xss-through-dom` alerts, all in code that
+  did nothing, which is removed; and a script error on every page load
+  from a promotional banner the pages never had.
+- Website: the `.section` padding no longer reaches the highlighter's
+  bracket spans inside code blocks.
+- The package version reads 0.0.8 in `setup.cfg`, `setup.py`,
+  `pyproject.toml`, `audioanalyser/__init__.py` and `VERSION`; the first
+  four still said 0.0.6 after v0.0.7, and the release job reads
+  `setup.cfg`. The package homepage is audioanalyser.pro, not .co.
+- Website: `make serve` serves the site from the root, as audioanalyser.pro
+  does, and the README links point there rather than at the old
+  `/audioanalyser.github.io/` path, which now redirects.
+
+[0.0.8]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.7...feat/v0.0.8
