@@ -17,6 +17,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -53,6 +54,31 @@ def source_date(page: Path) -> str:
     return out.stdout.strip() or last_commit_date()
 
 
+TABLE_REGION = 'role="region" aria-label="Table, scrollable horizontally"'
+HEADING = re.compile(r"<h([2-4])\b[^>]*>(.*?)</h\1>", flags=re.DOTALL)
+
+
+def label_table_regions(text: str) -> str:
+    """Name each scrollable table after the heading above it.
+
+    ssg gives every table wrapper the same label, and a page with two or
+    more then has regions screen readers cannot tell apart (axe
+    landmark-unique).
+    """
+    if text.count(TABLE_REGION) < 2:
+        return text
+    used: dict[str, int] = {}
+
+    def label(m: re.Match) -> str:
+        heads = HEADING.findall(text, 0, m.start())
+        name = html.unescape(re.sub(r"<[^>]+>", "", heads[-1][1])).strip() if heads else "Table"
+        used[name] = used.get(name, 0) + 1
+        suffix = f" {used[name]}" if used[name] > 1 else ""
+        return f'role="region" aria-label="{html.escape(name)}{suffix}, table, scrollable horizontally"'
+
+    return re.sub(re.escape(TABLE_REGION), label, text)
+
+
 def fix_page(page: Path) -> str | None:
     text = page.read_text(encoding="utf-8")
     for dev in ("http://127.0.0.1:8000", "http://localhost:8000"):
@@ -72,6 +98,7 @@ def fix_page(page: Path) -> str | None:
     # dateModified: the last commit to the page's source, next to the
     # datePublished the layout prints, so freshness is machine-readable.
     text = re.sub(r'("datePublished": "[^"]*")', rf'\1,\n            "dateModified": "{source_date(page)}"', text, count=1)
+    text = label_table_regions(text)
     page.write_text(text, encoding="utf-8")
     return url
 

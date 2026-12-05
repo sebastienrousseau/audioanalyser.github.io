@@ -24,7 +24,7 @@ first commit was made in December 2023.
 
 ## Project facts
 
-| | |
+| Fact | Value |
 | :--- | :--- |
 | **Package** | `audioanalyser` (Python) |
 | **Language** | Python |
