@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// Serves the site that `make build` writes to docs/ from Cloudflare
+// (Workers static assets). The top level deploys a preview to workers.dev
+// only; the production environment takes over audioanalyser.co, and
+// redirects www and the former audioanalyser.pro to it (worker/index.js).
+{
+  "name": "audioanalyser-preview",
+  "compatibility_date": "2026-11-30",
+  "main": "worker/index.js",
+  "assets": {
+    "directory": "./docs",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "send_metrics": false,
+  "workers_dev": true,
+  "preview_urls": false,
+  "env": {
+    "production": {
+      "name": "audioanalyser",
+      "workers_dev": false,
+      "routes": [
+        { "pattern": "audioanalyser.co/*", "zone_name": "audioanalyser.co" },
+        { "pattern": "www.audioanalyser.co/*", "zone_name": "audioanalyser.co" },
+        { "pattern": "audioanalyser.pro/*", "zone_name": "audioanalyser.pro" },
+        { "pattern": "www.audioanalyser.pro/*", "zone_name": "audioanalyser.pro" }
+      ]
+    }
+  }
+}

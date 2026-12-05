@@ -7,9 +7,9 @@
 - Replaces the dev-server origin ssg leaves in some links with base_url.
 - Writes one sitemap.xml for the whole site, dated by the last commit,
   so a rebuild of the same commit produces the same file.
-- Writes llms.txt (and CNAME when the site is served at the root of its
-  own domain), and copies robots.txt, .well-known/, static/ (site files
-  such as a logo) and 404.html into the output.
+- Writes llms.txt, and copies robots.txt, .well-known/ and static/ (site
+  files such as a logo) into the output. The 404 page stays at /404/:
+  worker/index.js serves it, with a 404 status, for any missing path.
 - Works when base_url has a path, as on a GitHub Pages project site:
   every root-relative link then starts with that path.
 - Fails the build unless ssg's own 10-pillar quality gate passed 10/10.
@@ -142,17 +142,12 @@ def main() -> None:
     shutil.copytree(".well-known", OUT / ".well-known", dirs_exist_ok=True)
     if Path("static").is_dir():
         shutil.copytree("static", OUT, dirs_exist_ok=True)
-    # GitHub Pages serves /404.html for a missing page; every link in it
-    # is root-relative, so a copy of the built 404 page works there.
-    if (OUT / "404" / "index.html").is_file():
-        shutil.copy2(OUT / "404" / "index.html", OUT / "404.html")
-    # A project site under a path is served from its owner's domain, which
-    # its own repository configures; a CNAME here would claim that domain.
-    if not PREFIX:
-        domain = BASE.split("://", 1)[1]
-        (OUT / "CNAME").write_text(domain + "\n", encoding="utf-8")
-    else:
-        (OUT / "CNAME").unlink(missing_ok=True)
+    # ssg writes an empty CNAME, a GitHub Pages file Cloudflare does not
+    # read, and gives the 404 page its own feeds, sitemap and manifest;
+    # only its page belongs on the site.
+    (OUT / "CNAME").unlink(missing_ok=True)
+    for extra in ("manifest.json", "news-sitemap.xml", "robots.txt", "rss.xml", "sitemap.xml"):
+        (OUT / "404" / extra).unlink(missing_ok=True)
     pages = "".join(f"- [{t}]({u})\n" for u, t in entries)
     (OUT / "llms.txt").write_text(
         f"# {CONFIG['site_name']}\n\n> {CONFIG['site_description']}\n\n## Pages\n\n{pages}", encoding="utf-8"

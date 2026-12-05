@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://audioanalyser.pro/sitemap.xml
+Sitemap: https://audioanalyser.co/sitemap.xml
