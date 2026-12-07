@@ -8,7 +8,17 @@ and versions step by 0.0.1 per release. Releases before 0.0.8 are
 described on the
 [releases page](https://github.com/sebastienrousseau/audioanalyser.github.io/releases).
 
-## [0.0.9] - Unreleased
+## [0.0.9] - 2026-12-07
+
+### Security
+
+- `/serve_audio` and `/download_audio` now serve only `.wav` recordings
+  directly inside `resources/input`; any other name, including `../`
+  paths, absolute paths and symlinks out of the folder, gets a 404.
+  Before, they returned any file the server could read (path
+  traversal, GHSA-mqgr-wrcj-62w2, affecting 0.0.6 to 0.0.8). The
+  download filename is also reduced to safe characters so it cannot
+  add `Content-Disposition` parameters.
 
 ### Added
 
