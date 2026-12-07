@@ -181,6 +181,8 @@ class TestServeAndDownload:
         assert serve.call_args.kwargs["content_type"] == "audio/wav"
 
     def test_serve_audio_returns_500_on_failure(self, server, workspace):
+        (workspace / "resources" / "input" / "a.wav").write_bytes(b"RIFF")
+
         with patch.object(
             cherrypy.lib.static, "serve_file", side_effect=OSError("gone")
         ):
@@ -192,6 +194,8 @@ class TestServeAndDownload:
     def test_download_audio_sets_the_attachment_header(
         self, server, workspace
     ):
+        (workspace / "resources" / "input" / "a.wav").write_bytes(b"RIFF")
+
         with patch.object(
             cherrypy.lib.static, "serve_file", return_value="served"
         ) as serve:
@@ -205,6 +209,8 @@ class TestServeAndDownload:
         )
 
     def test_download_audio_returns_500_on_failure(self, server, workspace):
+        (workspace / "resources" / "input" / "a.wav").write_bytes(b"RIFF")
+
         with patch.object(
             cherrypy.lib.static, "serve_file", side_effect=OSError("gone")
         ):
@@ -422,3 +428,92 @@ class TestServerLifecycle:
         assert mount == "/"
         assert config["/"]["tools.staticdir.index"] == "index.html"
         assert config["/"]["tools.staticdir.dir"].endswith("dashboard")
+
+
+class TestAudioPathContainment:
+    """serve_audio and download_audio serve only .wav files directly
+    inside resources/input: no other directory, no absolute path."""
+
+    @pytest.fixture
+    def outside(self, workspace):
+        secret = workspace.parent / f"{workspace.name}-secret.txt"
+        secret.write_text("outside the input folder")
+        yield secret
+        secret.unlink()
+
+    @pytest.mark.parametrize("endpoint", ["serve_audio", "download_audio"])
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "../../../{secret}",
+            "{abs_secret}",
+            "../../dashboard/index.html",
+            "../input/a.wav/..",
+            "",
+        ],
+    )
+    def test_refuses_names_outside_the_input_folder(
+        self, server, workspace, outside, endpoint, name
+    ):
+        (workspace / "resources" / "input" / "a.wav").write_bytes(b"RIFF")
+        name = name.format(secret=outside.name, abs_secret=outside)
+
+        with patch.object(
+            cherrypy.lib.static, "serve_file", return_value="served"
+        ) as serve:
+            result = getattr(server, endpoint)(name)
+
+        serve.assert_not_called()
+        assert cherrypy.response.status == 404
+        assert "error" in result
+
+    @pytest.mark.parametrize("endpoint", ["serve_audio", "download_audio"])
+    def test_refuses_a_file_that_is_not_wav(self, server, workspace, endpoint):
+        (workspace / "resources" / "input" / "notes.txt").write_text("x")
+
+        with patch.object(
+            cherrypy.lib.static, "serve_file", return_value="served"
+        ) as serve:
+            getattr(server, endpoint)("notes.txt")
+
+        serve.assert_not_called()
+        assert cherrypy.response.status == 404
+
+    def test_refuses_a_symlink_leading_out(self, server, workspace, outside):
+        link = workspace / "resources" / "input" / "link.wav"
+        link.symlink_to(outside)
+
+        with patch.object(
+            cherrypy.lib.static, "serve_file", return_value="served"
+        ) as serve:
+            server.serve_audio("link.wav")
+
+        serve.assert_not_called()
+        assert cherrypy.response.status == 404
+
+    def test_serves_the_resolved_path_inside_the_folder(
+        self, server, workspace
+    ):
+        wav = workspace / "resources" / "input" / "a.wav"
+        wav.write_bytes(b"RIFF")
+
+        with patch.object(
+            cherrypy.lib.static, "serve_file", return_value="served"
+        ) as serve:
+            assert server.serve_audio("a.wav") == "served"
+
+        assert serve.call_args.args[0] == str(wav.resolve())
+
+    def test_download_header_cannot_be_broken_by_the_name(
+        self, server, workspace
+    ):
+        name = 'a"; x="y.wav'
+        (workspace / "resources" / "input" / name).write_bytes(b"RIFF")
+
+        with patch.object(
+            cherrypy.lib.static, "serve_file", return_value="served"
+        ):
+            server.download_audio(name)
+
+        header = cherrypy.response.headers["Content-Disposition"]
+        assert header == 'attachment; filename="a__ x__y.wav"'

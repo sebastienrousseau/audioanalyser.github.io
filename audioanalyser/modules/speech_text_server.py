@@ -19,6 +19,7 @@ import cherrypy
 import glob
 import io
 import os
+import re
 import signal
 import sys
 import threading
@@ -34,6 +35,29 @@ from audioanalyser.modules.transcribe_audio_files import (
 from audioanalyser.modules.analyze_text_files import analyze_text_files
 from audioanalyser.modules.azure_translator import azure_translator
 from audioanalyser.modules.text_to_speech import text_to_speech
+
+
+INPUT_DIR = "./resources/input"
+
+
+def _input_wav(filename):
+    """The resolved path of a .wav file directly inside INPUT_DIR, or None.
+
+    The name comes from the query string, so it is resolved (symlinks and
+    ".." included) and must land on a regular file whose parent is the
+    input folder itself; an absolute path, a traversal or a link out is
+    refused.
+    """
+    root = os.path.realpath(INPUT_DIR)
+    path = os.path.realpath(os.path.join(root, filename or ""))
+    if os.path.dirname(path) != root or not path.endswith(".wav"):
+        return None
+    return path if os.path.isfile(path) else None
+
+
+def _not_found():
+    cherrypy.response.status = 404
+    return {"error": "No such recording"}
 
 
 class SpeechTextAnalysisServer:
@@ -189,8 +213,9 @@ class SpeechTextAnalysisServer:
         Endpoint to serve audio files.
         """
         try:
-            files_dir = "./resources/input"
-            full_path = os.path.abspath(os.path.join(files_dir, filename))
+            full_path = _input_wav(filename)
+            if full_path is None:
+                return _not_found()
             return cherrypy.lib.static.serve_file(
                 full_path, content_type="audio/wav"
             )
@@ -207,12 +232,17 @@ class SpeechTextAnalysisServer:
         Endpoint to trigger audio file download.
         """
         try:
-            files_dir = "./resources/input"
-            full_path = os.path.abspath(os.path.join(files_dir, filename))
+            full_path = _input_wav(filename)
+            if full_path is None:
+                return _not_found()
 
-            # Set the 'Content-Disposition' header to suggest a filename
+            # Suggest the file's own name, reduced to characters that
+            # cannot end the quoted value or add a parameter.
+            safe_name = re.sub(
+                r"[^A-Za-z0-9._ -]", "_", os.path.basename(full_path)
+            )
             cherrypy.response.headers['Content-Disposition'] = (
-                f'attachment; filename="{filename}"'
+                f'attachment; filename="{safe_name}"'
             )
 
             # Serve the file for download
