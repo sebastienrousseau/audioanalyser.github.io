@@ -10,6 +10,15 @@ described on the
 
 ## [0.0.10] - Unreleased
 
+### Security
+
+- The dashboard server answers only requests whose `Host` header is
+  `127.0.0.1` or `localhost` (any port) and returns 403 to the rest.
+  It already listened on loopback only, but a web page using DNS
+  rebinding reaches it under its own domain, which the browser sends
+  as `Host`; such a page could read recordings, transcripts and
+  reports, or start analysis runs. Noted in GHSA-mqgr-wrcj-62w2.
+
 ## [0.0.9] - 2026-12-07
 
 ### Security

@@ -19,6 +19,7 @@ The endpoints are ordinary methods - cherrypy's decorators only attach
 attributes - so they are called directly rather than over HTTP.
 """
 
+import io
 import os
 import signal
 from unittest.mock import MagicMock, patch
@@ -428,6 +429,7 @@ class TestServerLifecycle:
         assert mount == "/"
         assert config["/"]["tools.staticdir.index"] == "index.html"
         assert config["/"]["tools.staticdir.dir"].endswith("dashboard")
+        assert config["/"]["tools.local_host.on"] is True
 
 
 class TestAudioPathContainment:
@@ -517,3 +519,72 @@ class TestAudioPathContainment:
 
         header = cherrypy.response.headers["Content-Disposition"]
         assert header == 'attachment; filename="a__ x__y.wav"'
+
+
+class TestLocalHostOnly:
+    """Every request must name this machine in its Host header. A page
+    using DNS rebinding reaches 127.0.0.1 under its own domain, which
+    the browser sends as the Host, so such a request is refused."""
+
+    @staticmethod
+    def request(path, host, workspace, protocol="HTTP/1.1"):
+        app = cherrypy.Application(
+            sts.SpeechTextAnalysisServer(),
+            "",
+            sts.server_config(str(workspace)),
+        )
+        environ = {
+            "REQUEST_METHOD": "GET",
+            "PATH_INFO": path,
+            "QUERY_STRING": "",
+            "SERVER_NAME": "127.0.0.1",
+            "SERVER_PORT": "8080",
+            "SERVER_PROTOCOL": protocol,
+            "wsgi.url_scheme": "http",
+            "wsgi.input": io.BytesIO(b""),
+            "wsgi.errors": io.StringIO(),
+            "wsgi.multithread": False,
+            "wsgi.multiprocess": False,
+            "wsgi.run_once": False,
+            "wsgi.version": (1, 0),
+        }
+        if host is not None:
+            environ["HTTP_HOST"] = host
+        status = []
+        body = b"".join(app(environ, lambda s, h, e=None: status.append(s)))
+        return int(status[0].split()[0]), body
+
+    @pytest.mark.parametrize(
+        "host",
+        ["127.0.0.1:8080", "localhost:8080", "LOCALHOST:8080", "127.0.0.1"],
+    )
+    def test_serves_loopback_hosts(self, workspace, host):
+        status, body = self.request("/list_audio_files", host, workspace)
+
+        assert status == 200
+        assert body == b"[]"
+
+    @pytest.mark.parametrize(
+        "host",
+        [
+            "attacker.example:8080",
+            "127.0.0.1.attacker.example:8080",
+            "localhost.attacker.example",
+            "",
+        ],
+    )
+    @pytest.mark.parametrize(
+        "path", ["/list_audio_files", "/serve_audio", "/index.html"]
+    )
+    def test_refuses_other_hosts(self, workspace, host, path):
+        status, _ = self.request(path, host, workspace)
+
+        assert status == 403
+
+    def test_refuses_a_request_without_a_host(self, workspace):
+        # HTTP/1.1 requires Host (CherryPy answers 400); HTTP/1.0 does not.
+        status, _ = self.request(
+            "/list_audio_files", None, workspace, "HTTP/1.0"
+        )
+
+        assert status == 403

@@ -55,6 +55,25 @@ def _input_wav(filename):
     return path if os.path.isfile(path) else None
 
 
+LOCAL_HOSTS = ("127.0.0.1", "localhost")
+
+
+def _require_local_host():
+    """
+    Refuse a request whose Host header does not name this machine. The
+    server listens on 127.0.0.1 only, but a page using DNS rebinding
+    reaches it under its own domain, which the browser sends as Host.
+    """
+    host = cherrypy.request.headers.get("Host", "")
+    if host.split(":", 1)[0].lower() not in LOCAL_HOSTS:
+        raise cherrypy.HTTPError(403, "Host not allowed")
+
+
+cherrypy.tools.local_host = cherrypy.Tool(
+    "on_start_resource", _require_local_host
+)
+
+
 def _not_found():
     cherrypy.response.status = 404
     return {"error": "No such recording"}
@@ -500,26 +519,35 @@ def graceful_shutdown(signum, frame):
     cherrypy.engine.exit()
 
 
+def server_config(project_root):
+    """
+    The CherryPy application config: the dashboard served from
+    `project_root`/dashboard and recordings from resources/input.
+    """
+    return {
+        "/": {
+            "tools.local_host.on": True,
+            "tools.sessions.on": True,
+            "tools.staticdir.on": True,
+            "tools.staticdir.dir": os.path.join(project_root, "dashboard"),
+            "tools.staticdir.index": "index.html",
+        },
+        "/resources/input/": {
+            "tools.staticdir.on": True,
+            "tools.staticdir.dir": os.path.join(
+                project_root, "resources", "input"
+            ),
+        },
+    }
+
+
 def speech_text_server():
     """
     Function to start the CherryPy server for audio analysis.
     """
     current_dir = os.path.dirname(os.path.abspath(__file__))
     project_root = os.path.abspath(os.path.join(current_dir, "../.."))
-    dashboard_dir = os.path.join(project_root, "dashboard")
-    input_dir = os.path.join(project_root, "resources", "input")
-    config = {
-        "/": {
-            "tools.sessions.on": True,
-            "tools.staticdir.on": True,
-            "tools.staticdir.dir": dashboard_dir,
-            "tools.staticdir.index": "index.html",
-        },
-        "/resources/input/": {
-            "tools.staticdir.on": True,
-            "tools.staticdir.dir": input_dir,
-        },
-    }
+    config = server_config(project_root)
     cherrypy.config.update({"server.socket_port": 8080})
 
     # Set up signal handler for graceful shutdown
