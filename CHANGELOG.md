@@ -8,7 +8,24 @@ and versions step by 0.0.1 per release. Releases before 0.0.8 are
 described on the
 [releases page](https://github.com/sebastienrousseau/audioanalyser.github.io/releases).
 
-## [0.0.8] - Unreleased
+## [0.0.9] - Unreleased
+
+### Added
+
+- Dashboard: an Audio Visualisation card on the Tools page (#29). It
+  draws a recording's waveform with its sample peak, its average
+  frequency spectrum on a log axis with the strongest peaks marked and
+  listed, and a live spectrum and waveform while the recording plays;
+  each view exports as PNG. The maths is in
+  `dashboard/assets/js/audio-visualiser.js` with no dependency, tested
+  by `make test-js` (Node's built-in runner) and a new `dashboard-js`
+  CI job.
+
+### Fixed
+
+- The 0.0.8 heading below said Unreleased after 0.0.8 shipped.
+
+## [0.0.8] - 2026-12-05
 
 ### Added
 

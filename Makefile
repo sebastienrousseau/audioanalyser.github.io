@@ -2,13 +2,14 @@
 # Copyright (C) 2023-2026 Sebastien Rousseau.
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 
-.PHONY: all help install run build serve screenshot theme-sync clean
+.PHONY: all help install run test-js build serve screenshot theme-sync clean
 
 all: build
 
 help:
 	@echo "make install    - install the application's Python dependencies"
 	@echo "make run        - run the application (python -m audioanalyser)"
+	@echo "make test-js    - test the dashboard's audio visualisation (node --test)"
 	@echo "make build      - build the website into docs/ and run every check"
 	@echo "make serve      - build, then serve the site on http://127.0.0.1:8000/"
 	@echo "make screenshot - render static/images/screenshot.png from the build"
@@ -20,6 +21,9 @@ install:
 
 run:
 	python -m audioanalyser
+
+test-js:
+	node --test tests/js/
 
 # contrast.py gates the colour tokens (WCAG AAA text, 3:1 UI); ssg's own
 # quality gate runs inside post-build.py; `ssg audit` then checks
