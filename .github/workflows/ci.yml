@@ -35,6 +35,17 @@ jobs:
           version=$(python -c 'import configparser; cfg = configparser.ConfigParser(); cfg.read("setup.cfg"); print(cfg.get("metadata", "version"))')
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+  # The dashboard's audio visualisation maths (dashboard/assets/js/
+  # audio-visualiser.js), with Node's built-in test runner: no package,
+  # and the runner image already has Node.
+  dashboard-js:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: ❯ Run the dashboard JavaScript tests 🧪
+        run: node --test 'tests/js/*.test.js'
+
   # This job runs unit tests using pytest
   pytest:
     needs: version

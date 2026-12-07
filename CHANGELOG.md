@@ -8,7 +8,34 @@ and versions step by 0.0.1 per release. Releases before 0.0.8 are
 described on the
 [releases page](https://github.com/sebastienrousseau/audioanalyser.github.io/releases).
 
-## [0.0.8] - Unreleased
+## [0.0.9] - 2026-12-07
+
+### Security
+
+- `/serve_audio` and `/download_audio` now serve only `.wav` recordings
+  directly inside `resources/input`; any other name, including `../`
+  paths, absolute paths and symlinks out of the folder, gets a 404.
+  Before, they returned any file the server could read (path
+  traversal, GHSA-mqgr-wrcj-62w2, affecting 0.0.6 to 0.0.8). The
+  download filename is also reduced to safe characters so it cannot
+  add `Content-Disposition` parameters.
+
+### Added
+
+- Dashboard: an Audio Visualisation card on the Tools page (#29). It
+  draws a recording's waveform with its sample peak, its average
+  frequency spectrum on a log axis with the strongest peaks marked and
+  listed, and a live spectrum and waveform while the recording plays;
+  each view exports as PNG. The maths is in
+  `dashboard/assets/js/audio-visualiser.js` with no dependency, tested
+  by `make test-js` (Node's built-in runner) and a new `dashboard-js`
+  CI job.
+
+### Fixed
+
+- The 0.0.8 heading below said Unreleased after 0.0.8 shipped.
+
+## [0.0.8] - 2026-12-05
 
 ### Added
 
