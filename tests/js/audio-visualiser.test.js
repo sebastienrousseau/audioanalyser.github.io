@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
-// Run with: node --test tests/js/
+// Run with: make test-js
 'use strict';
 
 const test = require('node:test');

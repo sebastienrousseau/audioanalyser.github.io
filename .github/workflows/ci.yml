@@ -44,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: ❯ Run the dashboard JavaScript tests 🧪
-        run: node --test tests/js/
+        run: node --test 'tests/js/*.test.js'
 
   # This job runs unit tests using pytest
   pytest:

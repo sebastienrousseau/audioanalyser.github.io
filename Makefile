@@ -23,7 +23,7 @@ run:
 	python -m audioanalyser
 
 test-js:
-	node --test tests/js/
+	node --test 'tests/js/*.test.js'
 
 # contrast.py gates the colour tokens (WCAG AAA text, 3:1 UI); ssg's own
 # quality gate runs inside post-build.py; `ssg audit` then checks
