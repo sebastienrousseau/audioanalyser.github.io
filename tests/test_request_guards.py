@@ -53,3 +53,29 @@ class TestLocalHostOnly:
         )
 
         assert status == 403
+
+
+class TestStateChangesNeedPost:
+    """A page elsewhere can make the browser send a GET to 127.0.0.1 (an
+    image, a link) with the right Host and no Origin, so an endpoint
+    that starts work must refuse GET; a cross-site POST carries Origin
+    and meets the same_origin check."""
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/process_all_speech_to_text",
+            "/process_text_analysis",
+            "/generate_recommendations",
+            "/process_all_translations",
+            "/record_audio",
+            "/text_to_speech",
+            "/upload_audio",
+        ],
+    )
+    def test_refuses_a_get(self, workspace, path):
+        status, _ = wsgi_request(
+            workspace, path, headers={"Host": "127.0.0.1:8080"}
+        )
+
+        assert status == 405

@@ -43,6 +43,12 @@ described on the
   403 when the browser's `Origin` names another site. A page elsewhere
   can post a form to `127.0.0.1` under the right `Host`, so the Host
   check alone did not stop it from starting runs or, now, uploading.
+- Endpoints that start work (speech-to-text, text analysis,
+  recommendations, translations, recording, text-to-speech) accept POST
+  only and answer anything else with 405. The dashboard started three of
+  them with GET, which a page elsewhere can also send, through an image
+  or a link, with the right `Host` and no `Origin`: it could start
+  Azure runs that cost money.
 
 ### Changed
 

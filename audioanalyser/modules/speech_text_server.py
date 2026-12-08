@@ -24,7 +24,6 @@ import signal
 import sys
 import threading
 
-# Import your custom functions
 from audioanalyser.modules.audio_recorder import audio_recorder
 from audioanalyser.modules.azure_recommendation import (
     azure_recommendation,
@@ -97,6 +96,7 @@ class SpeechTextAnalysisServer:
         return open("dashboard/index.html")
 
     @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
     @cherrypy.tools.json_out()
     def process_all_speech_to_text(self):
         """
@@ -128,6 +128,7 @@ class SpeechTextAnalysisServer:
             }
 
     @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
     @cherrypy.tools.json_out()
     def text_to_speech(
         self, text, name, language="en-GB", voice_name="en-GB-RyanNeural"
@@ -175,6 +176,7 @@ class SpeechTextAnalysisServer:
             }
 
     @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
     @cherrypy.tools.json_out()
     def record_audio(self):
         """
@@ -299,6 +301,7 @@ class SpeechTextAnalysisServer:
         return body
 
     @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
     @cherrypy.tools.json_out()
     def process_text_analysis(self):
         """
@@ -400,6 +403,7 @@ class SpeechTextAnalysisServer:
         )
 
     @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
     @cherrypy.tools.json_out()
     def generate_recommendations(self):
         """
@@ -438,6 +442,7 @@ class SpeechTextAnalysisServer:
                 file.write(f"Error: {str(e)}")
 
     @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
     @cherrypy.tools.json_out()
     @cherrypy.tools.json_in()  # to parse JSON body
     def process_all_translations(self):

@@ -717,7 +717,7 @@
        */
       function processAllSpeechToText() {
           fetch('/process_all_speech_to_text', {
-              method: 'GET'
+              method: 'POST'
           })
           .then(response => {
               if (!response.ok) {
@@ -742,7 +742,7 @@
           console.log("processAllAnalysis() called");
           try {
               const response = await fetch('/process_text_analysis', {
-                  method: 'GET'
+                  method: 'POST'
               });
 
               if (!response.ok) {
@@ -764,7 +764,7 @@
       async function processAllRecommendations() {
           try {
               const response = await fetch('/generate_recommendations', {
-                  method: 'GET'
+                  method: 'POST'
               });
 
               if (!response.ok) {

@@ -245,7 +245,9 @@ AI Translator and the recommendation provider you choose; results stay in
 local folders and SQLite. Keys live in `.env`, which `.gitignore`
 excludes. The dashboard server listens on 127.0.0.1 and answers only
 requests addressed to `127.0.0.1` or `localhost`, so a web page cannot
-reach it through DNS rebinding. The website carries a strict Content Security Policy and
+reach it through DNS rebinding. Endpoints that start work or save a file
+accept POST only and refuse a request whose `Origin` names another
+site, so a page elsewhere cannot trigger them either. The website carries a strict Content Security Policy and
 Subresource Integrity hashes, checked on every build.
 
 Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
