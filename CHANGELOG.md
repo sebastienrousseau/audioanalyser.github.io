@@ -15,6 +15,9 @@ described on the
 - `/serve_audio` and `/download_audio` answer a missing or unreadable
   recording with a JSON `{"error"}` body, like the other endpoints,
   instead of the bare text `error`.
+- Light-theme text the template drew below the WCAG AA contrast of
+  4.5:1 now passes: chart legends (2.65:1), the footer (2.43:1), card
+  descriptions (3.88:1) and breadcrumb links (4.12:1).
 
 ## [0.0.10] - 2026-12-08
 

@@ -43,6 +43,24 @@
 }
 
 /*
+ * Light-theme text the template sets below WCAG AA (4.5:1): legends
+ * (#9c9fa6, 2.65:1 on a card), the footer (2.43:1), card descriptions
+ * (#76838f, 3.88:1) and breadcrumb links (#0d6efd, 4.12:1 on the page).
+ * #636a79 is 5.43:1 on a card and 4.97:1 on the footer; #0a58ca is
+ * 5.9:1. The dark theme below sets its own colours.
+ */
+.rounded-legend ul li,
+.card .card-description {
+  color: #636a79;
+}
+.footer .text-muted {
+  color: #636a79 !important;
+}
+.breadcrumb-item a {
+  color: #0a58ca;
+}
+
+/*
  * Dark theme. The template (style.css, Bootstrap 5.1) has no colour
  * modes, so its light surfaces and text are overridden here. Text is
  * #e9e9f0 (15:1 on the page, 13:1 on cards) and secondary text #b8b8c8
@@ -90,7 +108,8 @@
 [data-theme-mode="dark"] .text-secondary,
 [data-theme-mode="dark"] .text-gray,
 [data-theme-mode="dark"] .breadcrumb-item,
-[data-theme-mode="dark"] .breadcrumb-item.active {
+[data-theme-mode="dark"] .breadcrumb-item.active,
+[data-theme-mode="dark"] .rounded-legend ul li {
   color: var(--aa-muted) !important;
 }
 [data-theme-mode="dark"] .table,
