@@ -18,6 +18,7 @@ import asyncio
 import cherrypy
 import glob
 import io
+import json
 import os
 import re
 import signal
@@ -57,9 +58,11 @@ def _input_wav(filename):
     return path if os.path.isfile(path) else None
 
 
-def _not_found():
-    cherrypy.response.status = 404
-    return {"error": "No such recording"}
+def _json_error(status, message):
+    """A JSON error from an endpoint that serves files, so lacks json_out."""
+    cherrypy.response.status = status
+    cherrypy.response.headers["Content-Type"] = "application/json"
+    return json.dumps({"error": message}).encode()
 
 
 def _text_files(folder, error):
@@ -241,16 +244,15 @@ class SpeechTextAnalysisServer:
         try:
             full_path = _input_wav(filename)
             if full_path is None:
-                return _not_found()
+                return _json_error(404, "No such recording")
             return cherrypy.lib.static.serve_file(
                 full_path, content_type="audio/wav"
             )
         except Exception as e:
             cherrypy.log(f"Error serving audio file: {str(e)}")
-            cherrypy.response.status = 500
-            return {
-                "error": "An error occurred while serving the audio file"
-            }
+            return _json_error(
+                500, "An error occurred while serving the audio file"
+            )
 
     @cherrypy.expose
     def download_audio(self, filename):
@@ -260,7 +262,7 @@ class SpeechTextAnalysisServer:
         try:
             full_path = _input_wav(filename)
             if full_path is None:
-                return _not_found()
+                return _json_error(404, "No such recording")
 
             # Suggest the file's own name, reduced to characters that
             # cannot end the quoted value or add a parameter.
@@ -278,11 +280,9 @@ class SpeechTextAnalysisServer:
             )
         except Exception as e:
             cherrypy.log(f"Error serving audio file for download: {str(e)}")
-            cherrypy.response.status = 500
-            return {
-                "error": "An error occurred while serving the audio file"
-                " for download"
-            }
+            return _json_error(
+                500, "An error occurred while serving the file for download"
+            )
 
     @cherrypy.expose
     @cherrypy.tools.allow(methods=["POST"])

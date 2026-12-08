@@ -19,6 +19,7 @@ The endpoints are ordinary methods - cherrypy's decorators only attach
 attributes - so they are called directly rather than over HTTP.
 """
 
+import json
 import os
 import signal
 from unittest.mock import MagicMock, patch
@@ -167,7 +168,7 @@ class TestServeAndDownload:
             result = server.serve_audio("a.wav")
 
         assert cherrypy.response.status == 500
-        assert "error" in result
+        assert "error" in json.loads(result)
 
     def test_download_audio_sets_the_attachment_header(
         self, server, workspace
@@ -195,7 +196,7 @@ class TestServeAndDownload:
             result = server.download_audio("a.wav")
 
         assert cherrypy.response.status == 500
-        assert "error" in result
+        assert "error" in json.loads(result)
 
 
 class TestTextAnalysisEndpoint:
@@ -444,7 +445,7 @@ class TestAudioPathContainment:
 
         serve.assert_not_called()
         assert cherrypy.response.status == 404
-        assert "error" in result
+        assert "error" in json.loads(result)
 
     @pytest.mark.parametrize("endpoint", ["serve_audio", "download_audio"])
     def test_refuses_a_file_that_is_not_wav(self, server, workspace, endpoint):

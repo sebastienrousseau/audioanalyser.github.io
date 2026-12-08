@@ -10,6 +10,12 @@ described on the
 
 ## [0.0.11] - Unreleased
 
+### Fixed
+
+- `/serve_audio` and `/download_audio` answer a missing or unreadable
+  recording with a JSON `{"error"}` body, like the other endpoints,
+  instead of the bare text `error`.
+
 ## [0.0.10] - 2026-12-08
 
 ### Added
