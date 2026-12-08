@@ -6,6 +6,8 @@ import csv
 import io
 import json
 
+import cherrypy
+
 from audioanalyser.modules import report_csv
 
 # The shape analyze_text_files.save_results writes: the Azure results
@@ -92,3 +94,20 @@ class TestReportsCsv:
         table = rows(report_csv.reports_csv(tmp_path / "absent"))
 
         assert table == [list(report_csv.COLUMNS)]
+
+
+class TestReportsCsvEndpoint:
+    def test_downloads_the_reports_as_csv(self, server, workspace):
+        reports = workspace / "resources" / "reports"
+        (reports / "call_analysis.json").write_text(
+            '{"sentiment": {"sentiment": "neutral"}}'
+        )
+
+        body = server.export_reports_csv()
+
+        assert body.splitlines()[1].startswith("call,neutral,")
+        headers = cherrypy.response.headers
+        assert headers["Content-Type"] == "text/csv; charset=utf-8"
+        assert headers["Content-Disposition"] == (
+            'attachment; filename="analysis-reports.csv"'
+        )

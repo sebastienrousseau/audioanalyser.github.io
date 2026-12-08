@@ -18,6 +18,11 @@ described on the
   entities and whether it holds personal data. A cell that would start
   a spreadsheet formula is prefixed with `'`, since the key phrases
   come from whatever was said.
+- Drag-and-drop upload on the Tools page: drop `.wav` recordings on
+  the Audio Folder card, or click it to choose them. `POST
+  /upload_audio` keeps a file only if its name is plain ASCII ending in
+  `.wav`, its bytes start as RIFF/WAVE and it is at most 100 MB, and
+  never replaces a recording of the same name (409).
 - The audio visualisation reports the recording's RMS level in dBFS and
   how many samples sit at full scale. Clipping is counted per channel
   before the channels are mixed, since mixing hides a one-channel clip.
@@ -30,6 +35,10 @@ described on the
   rebinding reaches it under its own domain, which the browser sends
   as `Host`; such a page could read recordings, transcripts and
   reports, or start analysis runs. Noted in GHSA-mqgr-wrcj-62w2.
+- Requests that change something (POST and the like) are refused with
+  403 when the browser's `Origin` names another site. A page elsewhere
+  can post a form to `127.0.0.1` under the right `Host`, so the Host
+  check alone did not stop it from starting runs or, now, uploading.
 
 ### Changed
 

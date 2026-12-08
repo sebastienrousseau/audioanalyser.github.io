@@ -19,7 +19,6 @@ The endpoints are ordinary methods - cherrypy's decorators only attach
 attributes - so they are called directly rather than over HTTP.
 """
 
-import io
 import os
 import signal
 from unittest.mock import MagicMock, patch
@@ -28,28 +27,6 @@ import cherrypy
 import pytest
 
 from audioanalyser.modules import speech_text_server as sts
-
-
-@pytest.fixture
-def server():
-    return sts.SpeechTextAnalysisServer()
-
-
-@pytest.fixture
-def workspace(tmp_path, monkeypatch):
-    """A working directory laid out the way the endpoints expect."""
-    for relative in (
-        "dashboard",
-        "resources/input",
-        "resources/transcripts",
-        "resources/reports",
-        "resources/recommendations",
-        "resources/translations",
-    ):
-        (tmp_path / relative).mkdir(parents=True)
-    (tmp_path / "dashboard" / "index.html").write_text("<h1>dashboard</h1>")
-    monkeypatch.chdir(tmp_path)
-    return tmp_path
 
 
 class TestIndex:
@@ -330,23 +307,6 @@ class TestListingEndpoints:
         assert "error" in result
 
 
-class TestReportsCsvEndpoint:
-    def test_downloads_the_reports_as_csv(self, server, workspace):
-        reports = workspace / "resources" / "reports"
-        (reports / "call_analysis.json").write_text(
-            '{"sentiment": {"sentiment": "neutral"}}'
-        )
-
-        body = server.export_reports_csv()
-
-        assert body.splitlines()[1].startswith("call,neutral,")
-        headers = cherrypy.response.headers
-        assert headers["Content-Type"] == "text/csv; charset=utf-8"
-        assert headers["Content-Disposition"] == (
-            'attachment; filename="analysis-reports.csv"'
-        )
-
-
 class TestRecommendationsEndpoint:
     def test_starts_a_worker_thread(self, server, workspace):
         with patch.object(sts.threading, "Thread") as thread:
@@ -536,72 +496,3 @@ class TestAudioPathContainment:
 
         header = cherrypy.response.headers["Content-Disposition"]
         assert header == 'attachment; filename="a__ x__y.wav"'
-
-
-class TestLocalHostOnly:
-    """Every request must name this machine in its Host header. A page
-    using DNS rebinding reaches 127.0.0.1 under its own domain, which
-    the browser sends as the Host, so such a request is refused."""
-
-    @staticmethod
-    def request(path, host, workspace, protocol="HTTP/1.1"):
-        app = cherrypy.Application(
-            sts.SpeechTextAnalysisServer(),
-            "",
-            sts.server_config(str(workspace)),
-        )
-        environ = {
-            "REQUEST_METHOD": "GET",
-            "PATH_INFO": path,
-            "QUERY_STRING": "",
-            "SERVER_NAME": "127.0.0.1",
-            "SERVER_PORT": "8080",
-            "SERVER_PROTOCOL": protocol,
-            "wsgi.url_scheme": "http",
-            "wsgi.input": io.BytesIO(b""),
-            "wsgi.errors": io.StringIO(),
-            "wsgi.multithread": False,
-            "wsgi.multiprocess": False,
-            "wsgi.run_once": False,
-            "wsgi.version": (1, 0),
-        }
-        if host is not None:
-            environ["HTTP_HOST"] = host
-        status = []
-        body = b"".join(app(environ, lambda s, h, e=None: status.append(s)))
-        return int(status[0].split()[0]), body
-
-    @pytest.mark.parametrize(
-        "host",
-        ["127.0.0.1:8080", "localhost:8080", "LOCALHOST:8080", "127.0.0.1"],
-    )
-    def test_serves_loopback_hosts(self, workspace, host):
-        status, body = self.request("/list_audio_files", host, workspace)
-
-        assert status == 200
-        assert body == b"[]"
-
-    @pytest.mark.parametrize(
-        "host",
-        [
-            "attacker.example:8080",
-            "127.0.0.1.attacker.example:8080",
-            "localhost.attacker.example",
-            "",
-        ],
-    )
-    @pytest.mark.parametrize(
-        "path", ["/list_audio_files", "/serve_audio", "/index.html"]
-    )
-    def test_refuses_other_hosts(self, workspace, host, path):
-        status, _ = self.request(path, host, workspace)
-
-        assert status == 403
-
-    def test_refuses_a_request_without_a_host(self, workspace):
-        # HTTP/1.1 requires Host (CherryPy answers 400); HTTP/1.0 does not.
-        status, _ = self.request(
-            "/list_audio_files", None, workspace, "HTTP/1.0"
-        )
-
-        assert status == 403

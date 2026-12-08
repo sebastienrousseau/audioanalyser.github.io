@@ -15,6 +15,7 @@
     <!-- endinject -->
     <!-- Layout styles -->
     <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/audioanalyser.css">
     <!-- End layout styles -->
     <link rel="shortcut icon" href="../../https://cloudcdn.pro/audioanalyser/v1/favicon.ico" />
   </head>
@@ -220,6 +221,12 @@
                       <img src="https://cloudcdn.pro/audioanalyser/v1/icons/icon-microphone.svg" alt="Microphone" class="img-fluid" width="100" height="100" style="filter: hue-rotate(180deg);" />
                       <h2 class="text-center">Audio Folder Files List</h2>
                       <p class="card-description text-center">List of recorded audio files that are available for processing. This list will be updated automatically when new files are recorded or uploaded.</p>
+                      <label id="uploadZone" for="uploadInput" class="upload-zone d-block mt-3 p-4">
+                        <i class="mdi mdi-upload" aria-hidden="true"></i>
+                        Drop .wav recordings here, or click to choose them (up to 100 MB each)
+                        <input id="uploadInput" type="file" accept=".wav,audio/wav,audio/x-wav" multiple class="visually-hidden">
+                      </label>
+                      <ul id="uploadStatus" class="list-unstyled mt-2" role="status" aria-live="polite"></ul>
                       <!-- Table for Displaying Files -->
                       <table id="audioFilesTable" class="table mt-4">
                           <thead>
@@ -1094,6 +1101,7 @@
     <!-- Custom js for this page -->
     <script src="../../assets/js/audio-visualiser.js"></script>
     <script src="../../assets/js/audio-visualiser-ui.js"></script>
+    <script src="../../assets/js/upload.js"></script>
     <!-- End custom js for this page -->
   
 <style>

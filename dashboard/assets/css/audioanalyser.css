@@ -1,0 +1,16 @@
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
+/* Audio Analyser additions to the dashboard template's style.css. */
+
+/* Drag-and-drop upload (assets/js/upload.js). */
+.upload-zone {
+  border: 2px dashed #b66dff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.upload-zone:focus-within {
+  outline: 3px solid #b66dff;
+  outline-offset: 2px;
+}
+.upload-zone.is-dragover {
+  background: rgba(182, 109, 255, 0.12);
+}

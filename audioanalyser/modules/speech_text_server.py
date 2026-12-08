@@ -36,6 +36,7 @@ from audioanalyser.modules.analyze_text_files import analyze_text_files
 from audioanalyser.modules.azure_translator import azure_translator
 from audioanalyser.modules.text_to_speech import text_to_speech
 from audioanalyser.modules.report_csv import reports_csv
+from audioanalyser.modules import request_guards, uploads
 
 
 INPUT_DIR = "./resources/input"
@@ -55,25 +56,6 @@ def _input_wav(filename):
     if os.path.dirname(path) != root or not path.endswith(".wav"):
         return None
     return path if os.path.isfile(path) else None
-
-
-LOCAL_HOSTS = ("127.0.0.1", "localhost")
-
-
-def _require_local_host():
-    """
-    Refuse a request whose Host header does not name this machine. The
-    server listens on 127.0.0.1 only, but a page using DNS rebinding
-    reaches it under its own domain, which the browser sends as Host.
-    """
-    host = cherrypy.request.headers.get("Host", "")
-    if host.split(":", 1)[0].lower() not in LOCAL_HOSTS:
-        raise cherrypy.HTTPError(403, "Host not allowed")
-
-
-cherrypy.tools.local_host = cherrypy.Tool(
-    "on_start_resource", _require_local_host
-)
 
 
 def _not_found():
@@ -278,6 +260,22 @@ class SpeechTextAnalysisServer:
                 "error": "An error occurred while serving the audio file"
                 " for download"
             }
+
+    @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
+    @cherrypy.tools.json_out()
+    def upload_audio(self, file=None):
+        """
+        Endpoint to add a WAV recording to the input folder: a
+        multipart POST with the recording in the `file` field.
+        """
+        name = uploads.upload_name(getattr(file, "filename", None))
+        if name is None:
+            status, body = 400, {"error": uploads.BAD_NAME}
+        else:
+            status, body = uploads.save_upload(file.file, name, INPUT_DIR)
+        cherrypy.response.status = status
+        return body
 
     @cherrypy.expose
     @cherrypy.tools.json_out()
@@ -539,11 +537,14 @@ def server_config(project_root):
     """
     return {
         "/": {
-            "tools.local_host.on": True,
+            **request_guards.CONFIG,
             "tools.sessions.on": True,
             "tools.staticdir.on": True,
             "tools.staticdir.dir": os.path.join(project_root, "dashboard"),
             "tools.staticdir.index": "index.html",
+        },
+        "/upload_audio": {
+            "request.body.maxbytes": uploads.MAX_UPLOAD_BYTES,
         },
         "/resources/input/": {
             "tools.staticdir.on": True,
