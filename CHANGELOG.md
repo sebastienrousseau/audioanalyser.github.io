@@ -64,6 +64,14 @@ described on the
   The `build` job in `ci.yml` now only builds the packages, on every
   run, and `TEMPLATE.md`, used only for those notes, is removed.
 
+### Fixed
+
+- The dashboard works on a phone. At 320px the navbar wrapped onto a
+  second row and pushed the sidebar toggle off-screen, and desktop
+  padding left about 170px for text; below 1200px the navbar no longer
+  overflows. On the Tools page a missing `</div>` nested every card row
+  inside the first, which narrowed the lower cards.
+
 ## [0.0.9] - 2026-12-07
 
 ### Security

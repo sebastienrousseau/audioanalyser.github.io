@@ -139,3 +139,50 @@
 [data-theme-mode="dark"] a:not(.btn):not(.nav-link):not(.dropdown-item) {
   color: #c9a3ff;
 }
+
+/*
+ * Phones and tablets. On a phone the template kept desktop padding and
+ * heading sizes, which left about 170px for text at 320px, and below
+ * 992px its navbar wrapped onto a second row that, on a phone, pushed
+ * the sidebar toggle off-screen.
+ */
+@media (max-width: 1199.98px) {
+  /* Below 1200px the navbar ran out of room: it wrapped under 992px,
+     where the sidebar toggle joins it, and clipped its last icon above.
+     The message, notification and profile menus are template
+     placeholders; the theme switcher and toggle stay. */
+  .navbar .navbar-menu-wrapper .navbar-nav-right .nav-item.dropdown {
+    display: none;
+  }
+  .navbar .navbar-menu-wrapper {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .content-wrapper {
+    padding: 1.25rem;
+  }
+  .card .card-body {
+    padding: 1.25rem 1rem;
+  }
+  .card h2,
+  .card .h2 {
+    font-size: 1.4rem;
+  }
+  h2, h3, .page-title {
+    overflow-wrap: anywhere;
+  }
+  .page-header {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  #audioFilesTable audio,
+  .card audio {
+    max-width: 100%;
+  }
+  #audioFilesTable td {
+    overflow-wrap: anywhere;
+  }
+}
