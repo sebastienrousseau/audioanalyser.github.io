@@ -17,7 +17,8 @@
     <link rel="stylesheet" href="../../assets/css/style.css">
     <link rel="stylesheet" href="../../assets/css/audioanalyser.css">
     <!-- End layout styles -->
-    <link rel="shortcut icon" href="../../https://cloudcdn.pro/audioanalyser/v1/favicon.ico" />
+    <link rel="shortcut icon" href="https://cloudcdn.pro/audioanalyser/v1/favicon.ico" />
+    <script src="../../assets/js/theme.js"></script>
   </head>
   <body>
     <div class="container-scroller">
@@ -42,6 +43,13 @@
             </form>
           </div>
           <ul class="navbar-nav navbar-nav-right">
+            <li class="nav-item d-flex align-items-center">
+              <div class="theme-switcher" role="group" aria-label="Colour theme">
+                <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false" title="Light theme"><i class="mdi mdi-weather-sunny" aria-hidden="true"></i><span class="visually-hidden">Light theme</span></button>
+                <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false" title="Dark theme"><i class="mdi mdi-weather-night" aria-hidden="true"></i><span class="visually-hidden">Dark theme</span></button>
+                <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="false" title="System theme"><i class="mdi mdi-laptop" aria-hidden="true"></i><span class="visually-hidden">System theme</span></button>
+              </div>
+            </li>
             <li class="nav-item nav-profile dropdown">
               <a class="nav-link dropdown-toggle" id="profileDropdown" href="#" data-bs-toggle="dropdown" aria-expanded="false">
                 <div class="nav-profile-img">
@@ -1103,99 +1111,6 @@
     <script src="../../assets/js/audio-visualiser-ui.js"></script>
     <script src="../../assets/js/upload.js"></script>
     <!-- End custom js for this page -->
-  
-<style>
-/* Theme Mode Variables & Overrides */
-:root[data-theme-mode="light"], [data-theme-mode="light"] {
-  --bg-canvas: #fbfbfd !important;
-  --bg-surface: #ffffff !important;
-  --bg-subtle: #f5f5f7 !important;
-  --bg-glass: rgba(255, 255, 255, 0.85) !important;
-  --text-headline: #1d1d1f !important;
-  --text-body: #1d1d1f !important;
-  --border-hairline: rgba(0, 0, 0, 0.08) !important;
-  color-scheme: light !important;
-}
-
-:root[data-theme-mode="dark"], [data-theme-mode="dark"] {
-  --bg-canvas: #000000 !important;
-  --bg-surface: #161617 !important;
-  --bg-subtle: #1d1d1f !important;
-  --bg-glass: rgba(22, 22, 23, 0.85) !important;
-  --text-headline: #f5f5f7 !important;
-  --text-body: #f5f5f7 !important;
-  --border-hairline: rgba(255, 255, 255, 0.12) !important;
-  color-scheme: dark !important;
-}
-
-/* Theme Switcher Styles */
-.theme-switcher {
-  display: inline-flex;
-  gap: 2px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-hairline);
-  padding: 3px;
-  border-radius: 980px;
-}
-.theme-btn {
-  background: transparent;
-  border: none;
-  border-radius: 980px;
-  padding: 4px 7px;
-  color: var(--text-headline);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-  opacity: 0.65;
-}
-.theme-btn:hover {
-  opacity: 1;
-}
-.theme-btn.active {
-  background: var(--bg-surface);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
-  opacity: 1;
-}
-</style>
-
-<script>
-(function() {
-  // 1. Theme Switcher Engine (Light / Dark / System)
-  const storedTheme = localStorage.getItem('theme-mode') || 'system';
-  function applyTheme(mode) {
-    if (mode === 'system') {
-      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.setAttribute('data-theme-mode', isDark ? 'dark' : 'light');
-    } else {
-      document.documentElement.setAttribute('data-theme-mode', mode);
-    }
-    localStorage.setItem('theme-mode', mode);
-    document.querySelectorAll('.theme-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-theme-mode') === mode);
-    });
-  }
-  
-  applyTheme(storedTheme);
-  
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if ((localStorage.getItem('theme-mode') || 'system') === 'system') {
-      applyTheme('system');
-    }
-  });
-
-  document.addEventListener('DOMContentLoaded', () => {
-    applyTheme(localStorage.getItem('theme-mode') || 'system');
-    document.querySelectorAll('.theme-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const mode = btn.getAttribute('data-theme-mode');
-        applyTheme(mode);
-      });
-    });
-  });
-})();
-</script>
 
 </body>
 </html>

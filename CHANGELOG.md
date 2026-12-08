@@ -23,6 +23,10 @@ described on the
   /upload_audio` keeps a file only if its name is plain ASCII ending in
   `.wav`, its bytes start as RIFF/WAVE and it is at most 100 MB, and
   never replaces a recording of the same name (409).
+- Light, dark and system themes for the dashboard, switched from the
+  navbar and remembered in the browser. The dark colours are CSS
+  overrides of the template; all text measures at least 4.5:1 against
+  its background.
 - The audio visualisation reports the recording's RMS level in dBFS and
   how many samples sit at full scale. Clipping is counted per channel
   before the channels are mixed, since mixing hides a one-channel clip.
