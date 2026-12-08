@@ -18,6 +18,9 @@ described on the
   entities and whether it holds personal data. A cell that would start
   a spreadsheet formula is prefixed with `'`, since the key phrases
   come from whatever was said.
+- The audio visualisation reports the recording's RMS level in dBFS and
+  how many samples sit at full scale. Clipping is counted per channel
+  before the channels are mixed, since mixing hides a one-channel clip.
 
 ### Security
 

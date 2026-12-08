@@ -92,7 +92,7 @@
     }
   }
 
-  function showPeaks(peak, peaks) {
+  function showPeaks(peak, peaks, level) {
     const list = el('vizPeaks');
     list.replaceChildren();
     const add = (text) => {
@@ -101,6 +101,8 @@
       list.appendChild(item);
     };
     add(`Sample peak: ${peak.dbfs.toFixed(1)} dBFS at ${peak.seconds.toFixed(2)} s (red line)`);
+    add(`RMS level: ${level.rms.dbfs.toFixed(1)} dBFS`);
+    add(`Clipped samples: ${level.clipped}${level.clipped ? ' (at full scale: the recording distorts)' : ''}`);
     for (const p of peaks) add(`Spectral peak: ${Math.round(p.hz)} Hz at ${p.db.toFixed(1)} dB`);
   }
 
@@ -117,11 +119,12 @@
       const channels = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c));
       const samples = V.mixToMono(channels);
       const peak = V.samplePeak(samples, buffer.sampleRate);
+      const level = { rms: V.rmsLevel(samples), clipped: V.clippedSamples(channels) };
       const spectrum = V.spectrum(samples, buffer.sampleRate);
       const peaks = V.spectralPeaks(spectrum.freqs, spectrum.db, 5);
       drawWaveform(el('vizWaveform'), samples, buffer.sampleRate, peak);
       drawSpectrum(el('vizSpectrum'), spectrum, peaks, buffer.sampleRate);
-      showPeaks(peak, peaks);
+      showPeaks(peak, peaks, level);
       const audio = el('vizAudio');
       audio.src = `/serve_audio?filename=${encodeURIComponent(name)}`;
       audio.hidden = false;

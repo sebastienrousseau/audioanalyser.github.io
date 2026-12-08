@@ -244,7 +244,7 @@
               <div class="card h-auto">
                 <div class="card-body text-center">
                   <h2 class="text-center">Audio Visualisation</h2>
-                  <p class="card-description text-center">The waveform, frequency spectrum and peaks of a recording. Play it to see the spectrum and waveform live.</p>
+                  <p class="card-description text-center">The waveform, frequency spectrum, levels and peaks of a recording. Play it to see the spectrum and waveform live.</p>
                   <div class="d-flex flex-wrap gap-2 justify-content-center align-items-center">
                     <label for="vizFile" class="form-label mb-0">Recording</label>
                     <select id="vizFile" class="form-select w-auto"></select>
@@ -260,7 +260,7 @@
                     <h3 class="h5 mt-4">Spectrum</h3>
                     <canvas id="vizSpectrum" width="1200" height="260" class="w-100 border" role="img" aria-label="Average frequency spectrum of the selected recording, 20 Hz to 20 kHz on a log scale; red squares mark the strongest peaks"></canvas>
                     <button type="button" class="btn btn-sm btn-outline-dark mt-2" data-viz-export="vizSpectrum">Export spectrum as PNG</button>
-                    <h3 class="h5 mt-4">Peaks</h3>
+                    <h3 class="h5 mt-4">Levels and peaks</h3>
                     <ul id="vizPeaks" class="list-unstyled"></ul>
                     <h3 class="h5 mt-4">Live</h3>
                     <canvas id="vizLive" width="1200" height="260" class="w-100 border" role="img" aria-label="Live spectrum and waveform while the recording plays"></canvas>

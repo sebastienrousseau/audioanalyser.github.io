@@ -175,11 +175,35 @@
     return { amplitude, dbfs, seconds: index / sampleRate };
   }
 
+  /*
+   * Root-mean-square level, the loudness meter's reading: dBFS here is
+   * 20 log10(rms), so a full-scale sine reads -3.01 dBFS.
+   */
+  function rmsLevel(samples) {
+    let sum = 0;
+    for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+    const rms = samples.length ? Math.sqrt(sum / samples.length) : 0;
+    return { rms, dbfs: rms > 0 ? 20 * Math.log10(rms) : -Infinity };
+  }
+
+  /*
+   * Samples at full scale in any channel, counted before the channels are
+   * mixed (mixing halves a one-channel clip). 16-bit full scale decodes to
+   * 32767/32768 and -1, so that is the threshold.
+   */
+  function clippedSamples(channels, threshold = 32767 / 32768) {
+    let count = 0;
+    for (const channel of channels) {
+      for (let i = 0; i < channel.length; i++) if (Math.abs(channel[i]) >= threshold) count++;
+    }
+    return count;
+  }
+
   /** x position of a frequency on a log axis from `lowHz` to `highHz`. */
   function logX(hz, width, lowHz, highHz) {
     const clamped = Math.min(Math.max(hz, lowHz), highHz);
     return (Math.log(clamped / lowHz) / Math.log(highHz / lowHz)) * width;
   }
 
-  return { mixToMono, waveformColumns, fft, spectrum, spectralPeaks, samplePeak, wavSampleRate, logX };
+  return { mixToMono, waveformColumns, fft, spectrum, spectralPeaks, samplePeak, rmsLevel, clippedSamples, wavSampleRate, logX };
 });
