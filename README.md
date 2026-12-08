@@ -190,7 +190,11 @@ LLM_PROVIDER=ollama python -m audioanalyser -sum
 pip install -r requirements.txt pytest pytest-cov flake8 pylint bandit
 pytest                                  # 95% coverage floor
 flake8 && pylint audioanalyser/ && bandit -c .bandit.yml -r audioanalyser/
+make test-js                            # the dashboard's JavaScript, node --test
 ```
+
+[`CONTRIBUTING.md`](CONTRIBUTING.md) explains how to report a bug and
+send a change.
 
 The tests stub PyAudio when PortAudio is missing and deselect the live
 Ollama tests (`pytest -m integration` runs them).

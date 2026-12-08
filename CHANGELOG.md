@@ -30,6 +30,11 @@ described on the
 - The audio visualisation reports the recording's RMS level in dBFS and
   how many samples sit at full scale. Clipping is counted per channel
   before the channels are mixed, since mixing hides a one-channel clip.
+- The dashboard's HTTP API is documented in the reference page
+  (`_posts/documentation.md`), endpoint by endpoint, and a test fails
+  when the server and that list disagree.
+- `CONTRIBUTING.md`: reporting bugs and vulnerabilities, setting up, the
+  checks CI runs and what a new endpoint needs.
 
 ### Security
 

@@ -37,6 +37,7 @@ pytest                                # tests, 95% coverage floor
 flake8
 pylint audioanalyser/
 bandit -c .bandit.yml -r audioanalyser/
+make test-js                          # the dashboard's JavaScript
 ```
 
 The tests replace PyAudio with a stub when PortAudio is not installed, and
@@ -47,6 +48,9 @@ with `pytest -m integration`.
 
 Create a branch, make the change with its tests, run the checks above and
 open a pull request against `main`.
+[CONTRIBUTING.md](https://github.com/sebastienrousseau/audioanalyser.github.io/blob/main/CONTRIBUTING.md)
+has the details: what a new endpoint needs, commit messages and the
+changelog.
 
 ## What about this website?
 
