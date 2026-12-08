@@ -10,6 +10,15 @@ described on the
 
 ## [0.0.11] - Unreleased
 
+### Changed
+
+- Releases publish to PyPI through Trusted Publishing: `release.yml`
+  runs in the `pypi` environment and proves itself to PyPI with a
+  short-lived GitHub token instead of the stored `PYPI_API_TOKEN`, so
+  there is no long-lived token to leak, and the packages carry signed
+  attestations. The PyPI publish step's inputs use their current
+  kebab-case names.
+
 ### Fixed
 
 - `/serve_audio` and `/download_audio` answer a missing or unreadable
