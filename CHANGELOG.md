@@ -10,6 +10,15 @@ described on the
 
 ## [0.0.10] - Unreleased
 
+### Added
+
+- CSV export of the text-analysis reports: the Export CSV button on the
+  Sentiment Reports card downloads `/export_reports_csv`, one row per
+  recording with its sentiment and scores, language, key phrases,
+  entities and whether it holds personal data. A cell that would start
+  a spreadsheet formula is prefixed with `'`, since the key phrases
+  come from whatever was said.
+
 ### Security
 
 - The dashboard server answers only requests whose `Host` header is

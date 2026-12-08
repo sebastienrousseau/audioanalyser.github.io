@@ -35,9 +35,11 @@ from audioanalyser.modules.transcribe_audio_files import (
 from audioanalyser.modules.analyze_text_files import analyze_text_files
 from audioanalyser.modules.azure_translator import azure_translator
 from audioanalyser.modules.text_to_speech import text_to_speech
+from audioanalyser.modules.report_csv import reports_csv
 
 
 INPUT_DIR = "./resources/input"
+REPORTS_DIR = "./resources/reports"
 
 
 def _input_wav(filename):
@@ -380,6 +382,17 @@ class SpeechTextAnalysisServer:
         except IOError:
             cherrypy.response.status = 500
             return {"error": "Error reading report files."}
+
+    @cherrypy.expose
+    def export_reports_csv(self):
+        """
+        Endpoint to download every text-analysis report as one CSV file.
+        """
+        cherrypy.response.headers["Content-Type"] = "text/csv; charset=utf-8"
+        cherrypy.response.headers["Content-Disposition"] = (
+            'attachment; filename="analysis-reports.csv"'
+        )
+        return reports_csv(REPORTS_DIR)
 
     @cherrypy.expose
     @cherrypy.tools.json_out()
