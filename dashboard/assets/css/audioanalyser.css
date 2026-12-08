@@ -1,0 +1,188 @@
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
+/* Audio Analyser additions to the dashboard template's style.css. */
+
+/* Drag-and-drop upload (assets/js/upload.js). */
+.upload-zone {
+  border: 2px dashed #b66dff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.upload-zone:focus-within {
+  outline: 3px solid #b66dff;
+  outline-offset: 2px;
+}
+.upload-zone.is-dragover {
+  background: rgba(182, 109, 255, 0.12);
+}
+
+/* Theme switcher (assets/js/theme.js), in the navbar. */
+.theme-switcher {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 999px;
+}
+.theme-btn {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.theme-btn[aria-pressed="true"] {
+  background: #b66dff;
+  color: #fff;
+}
+.theme-btn:focus-visible {
+  outline: 2px solid #b66dff;
+  outline-offset: 2px;
+}
+
+/*
+ * Dark theme. The template (style.css, Bootstrap 5.1) has no colour
+ * modes, so its light surfaces and text are overridden here. Text is
+ * #e9e9f0 (15:1 on the page, 13:1 on cards) and secondary text #b8b8c8
+ * (9:1 on cards): WCAG AAA.
+ */
+[data-theme-mode="dark"] {
+  color-scheme: dark;
+  --aa-page: #121217;
+  --aa-surface: #1e1e26;
+  --aa-raised: #2a2a34;
+  --aa-border: #3a3a46;
+  --aa-text: #e9e9f0;
+  --aa-muted: #b8b8c8;
+}
+[data-theme-mode="dark"] body,
+[data-theme-mode="dark"] .content-wrapper,
+[data-theme-mode="dark"] .footer {
+  background: var(--aa-page);
+  color: var(--aa-text);
+}
+[data-theme-mode="dark"] .navbar,
+[data-theme-mode="dark"] .navbar .navbar-brand-wrapper,
+[data-theme-mode="dark"] .navbar .navbar-menu-wrapper,
+[data-theme-mode="dark"] .sidebar,
+[data-theme-mode="dark"] .card,
+[data-theme-mode="dark"] .dropdown-menu {
+  background: var(--aa-surface);
+  color: var(--aa-text);
+}
+[data-theme-mode="dark"] .navbar .navbar-menu-wrapper .navbar-toggler,
+[data-theme-mode="dark"] .navbar .navbar-menu-wrapper .navbar-nav .nav-item .nav-link,
+[data-theme-mode="dark"] .sidebar > .nav .nav-item > .nav-link,
+[data-theme-mode="dark"] .sidebar > .nav .nav-item .nav-link .menu-title,
+[data-theme-mode="dark"] .page-title,
+[data-theme-mode="dark"] .card .card-title,
+[data-theme-mode="dark"] .text-black,
+[data-theme-mode="dark"] .dropdown-item,
+[data-theme-mode="dark"] h1, [data-theme-mode="dark"] h2,
+[data-theme-mode="dark"] h3, [data-theme-mode="dark"] h4,
+[data-theme-mode="dark"] h5, [data-theme-mode="dark"] h6 {
+  color: var(--aa-text);
+}
+[data-theme-mode="dark"] .card .card-description,
+[data-theme-mode="dark"] .text-muted,
+[data-theme-mode="dark"] .text-secondary,
+[data-theme-mode="dark"] .text-gray,
+[data-theme-mode="dark"] .breadcrumb-item,
+[data-theme-mode="dark"] .breadcrumb-item.active {
+  color: var(--aa-muted) !important;
+}
+[data-theme-mode="dark"] .table,
+[data-theme-mode="dark"] .table-light,
+[data-theme-mode="dark"] .table-light > td {
+  --bs-table-bg: var(--aa-surface);
+  --bs-table-striped-bg: var(--aa-raised);
+  --bs-table-hover-bg: var(--aa-raised);
+  color: var(--aa-text);
+  border-color: var(--aa-border);
+}
+[data-theme-mode="dark"] .form-control,
+[data-theme-mode="dark"] .form-select,
+[data-theme-mode="dark"] pre {
+  background-color: var(--aa-raised);
+  color: var(--aa-text);
+  border-color: var(--aa-border);
+}
+[data-theme-mode="dark"] .form-control::placeholder {
+  color: var(--aa-muted);
+}
+[data-theme-mode="dark"] .btn-outline-dark {
+  color: var(--aa-text);
+  border-color: var(--aa-muted);
+}
+[data-theme-mode="dark"] .btn-outline-dark:hover {
+  background: var(--aa-text);
+  color: var(--aa-page);
+}
+[data-theme-mode="dark"] .theme-switcher {
+  border-color: var(--aa-border);
+}
+[data-theme-mode="dark"] canvas.border {
+  border-color: var(--aa-border) !important;
+}
+[data-theme-mode="dark"] .sidebar .nav .nav-item.active,
+[data-theme-mode="dark"] .sidebar .nav .nav-item:hover {
+  background: var(--aa-raised);
+}
+[data-theme-mode="dark"] .sidebar .nav .nav-item .nav-link,
+[data-theme-mode="dark"] .sidebar .nav .nav-item.active > .nav-link .menu-title,
+[data-theme-mode="dark"] .text-black {
+  color: var(--aa-text) !important;
+}
+/* #c9a3ff is 8:1 on the page background. */
+[data-theme-mode="dark"] a:not(.btn):not(.nav-link):not(.dropdown-item) {
+  color: #c9a3ff;
+}
+
+/*
+ * Phones and tablets. On a phone the template kept desktop padding and
+ * heading sizes, which left about 170px for text at 320px, and below
+ * 992px its navbar wrapped onto a second row that, on a phone, pushed
+ * the sidebar toggle off-screen.
+ */
+@media (max-width: 1199.98px) {
+  /* Below 1200px the navbar ran out of room: it wrapped under 992px,
+     where the sidebar toggle joins it, and clipped its last icon above.
+     The message, notification and profile menus are template
+     placeholders; the theme switcher and toggle stay. */
+  .navbar .navbar-menu-wrapper .navbar-nav-right .nav-item.dropdown {
+    display: none;
+  }
+  .navbar .navbar-menu-wrapper {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .content-wrapper {
+    padding: 1.25rem;
+  }
+  .card .card-body {
+    padding: 1.25rem 1rem;
+  }
+  .card h2,
+  .card .h2 {
+    font-size: 1.4rem;
+  }
+  h2, h3, .page-title {
+    overflow-wrap: anywhere;
+  }
+  .page-header {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  #audioFilesTable audio,
+  .card audio {
+    max-width: 100%;
+  }
+  #audioFilesTable td {
+    overflow-wrap: anywhere;
+  }
+}

@@ -24,7 +24,6 @@ import signal
 import sys
 import threading
 
-# Import your custom functions
 from audioanalyser.modules.audio_recorder import audio_recorder
 from audioanalyser.modules.azure_recommendation import (
     azure_recommendation,
@@ -35,9 +34,12 @@ from audioanalyser.modules.transcribe_audio_files import (
 from audioanalyser.modules.analyze_text_files import analyze_text_files
 from audioanalyser.modules.azure_translator import azure_translator
 from audioanalyser.modules.text_to_speech import text_to_speech
+from audioanalyser.modules.report_csv import reports_csv
+from audioanalyser.modules import request_guards, uploads
 
 
 INPUT_DIR = "./resources/input"
+REPORTS_DIR = "./resources/reports"
 
 
 def _input_wav(filename):
@@ -60,6 +62,27 @@ def _not_found():
     return {"error": "No such recording"}
 
 
+def _text_files(folder, error):
+    """
+    The filename and content of each .txt file in `folder`, or a 500
+    with `error` when one cannot be read.
+    """
+    try:
+        items = []
+        for file_path in glob.glob(os.path.join(folder, "*.txt")):
+            with open(file_path, "r") as file:
+                items.append(
+                    {
+                        "filename": os.path.basename(file_path),
+                        "content": file.read(),
+                    }
+                )
+        return items
+    except IOError:
+        cherrypy.response.status = 500
+        return {"error": error}
+
+
 class SpeechTextAnalysisServer:
     """
     A CherryPy web server for speech-to-text and text analysis tasks.
@@ -73,6 +96,7 @@ class SpeechTextAnalysisServer:
         return open("dashboard/index.html")
 
     @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
     @cherrypy.tools.json_out()
     def process_all_speech_to_text(self):
         """
@@ -104,6 +128,7 @@ class SpeechTextAnalysisServer:
             }
 
     @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
     @cherrypy.tools.json_out()
     def text_to_speech(
         self, text, name, language="en-GB", voice_name="en-GB-RyanNeural"
@@ -151,6 +176,7 @@ class SpeechTextAnalysisServer:
             }
 
     @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
     @cherrypy.tools.json_out()
     def record_audio(self):
         """
@@ -259,6 +285,23 @@ class SpeechTextAnalysisServer:
             }
 
     @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
+    @cherrypy.tools.json_out()
+    def upload_audio(self, file=None):
+        """
+        Endpoint to add a WAV recording to the input folder: a
+        multipart POST with the recording in the `file` field.
+        """
+        name = uploads.upload_name(getattr(file, "filename", None))
+        if name is None:
+            status, body = 400, {"error": uploads.BAD_NAME}
+        else:
+            status, body = uploads.save_upload(file.file, name, INPUT_DIR)
+        cherrypy.response.status = status
+        return body
+
+    @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
     @cherrypy.tools.json_out()
     def process_text_analysis(self):
         """
@@ -314,26 +357,9 @@ class SpeechTextAnalysisServer:
         """
         Endpoint to retrieve a list of transcripts.
         """
-        outputs_folder = "./resources/transcripts/"
-        try:
-            # Find all transcript files in the Outputs folder
-            list_of_files = glob.glob(
-                os.path.join(outputs_folder, "*.txt")
-            )
-            transcripts = []
-            for file_path in list_of_files:
-                with open(file_path, "r") as file:
-                    content = file.read()
-                    transcripts.append(
-                        {
-                            "filename": os.path.basename(file_path),
-                            "content": content,
-                        }
-                    )
-            return transcripts
-        except IOError:
-            cherrypy.response.status = 500
-            return {"error": "Error reading transcript files."}
+        return _text_files(
+            "./resources/transcripts/", "Error reading transcript files."
+        )
 
     @cherrypy.expose
     @cherrypy.tools.json_out()
@@ -341,26 +367,20 @@ class SpeechTextAnalysisServer:
         """
         Endpoint to retrieve a list of reports.
         """
-        outputs_folder = "./resources/reports/"
-        try:
-            # Find all report files in the Outputs folder
-            list_of_files = glob.glob(
-                os.path.join(outputs_folder, "*.txt")
-            )
-            reports = []
-            for file_path in list_of_files:
-                with open(file_path, "r") as file:
-                    content = file.read()
-                    reports.append(
-                        {
-                            "filename": os.path.basename(file_path),
-                            "content": content,
-                        }
-                    )
-            return reports
-        except IOError:
-            cherrypy.response.status = 500
-            return {"error": "Error reading report files."}
+        return _text_files(
+            "./resources/reports/", "Error reading report files."
+        )
+
+    @cherrypy.expose
+    def export_reports_csv(self):
+        """
+        Endpoint to download every text-analysis report as one CSV file.
+        """
+        cherrypy.response.headers["Content-Type"] = "text/csv; charset=utf-8"
+        cherrypy.response.headers["Content-Disposition"] = (
+            'attachment; filename="analysis-reports.csv"'
+        )
+        return reports_csv(REPORTS_DIR)
 
     @cherrypy.expose
     @cherrypy.tools.json_out()
@@ -368,26 +388,9 @@ class SpeechTextAnalysisServer:
         """
         Endpoint to retrieve a list of summaries.
         """
-        outputs_folder = "./resources/recommendations/"
-        try:
-            # Find all report files in the Outputs folder
-            list_of_files = glob.glob(
-                os.path.join(outputs_folder, "*.txt")
-            )
-            reports = []
-            for file_path in list_of_files:
-                with open(file_path, "r") as file:
-                    content = file.read()
-                    reports.append(
-                        {
-                            "filename": os.path.basename(file_path),
-                            "content": content,
-                        }
-                    )
-            return reports
-        except IOError:
-            cherrypy.response.status = 500
-            return {"error": "Error reading report files."}
+        return _text_files(
+            "./resources/recommendations/", "Error reading report files."
+        )
 
     @cherrypy.expose
     @cherrypy.tools.json_out()
@@ -395,28 +398,12 @@ class SpeechTextAnalysisServer:
         """
         Endpoint to retrieve a list of translations.
         """
-        outputs_folder = "./resources/translations/"
-        try:
-            # Find all report files in the Outputs folder
-            list_of_files = glob.glob(
-                os.path.join(outputs_folder, "*.txt")
-            )
-            reports = []
-            for file_path in list_of_files:
-                with open(file_path, "r") as file:
-                    content = file.read()
-                    reports.append(
-                        {
-                            "filename": os.path.basename(file_path),
-                            "content": content,
-                        }
-                    )
-            return reports
-        except IOError:
-            cherrypy.response.status = 500
-            return {"error": "Error reading report files."}
+        return _text_files(
+            "./resources/translations/", "Error reading report files."
+        )
 
     @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
     @cherrypy.tools.json_out()
     def generate_recommendations(self):
         """
@@ -455,6 +442,7 @@ class SpeechTextAnalysisServer:
                 file.write(f"Error: {str(e)}")
 
     @cherrypy.expose
+    @cherrypy.tools.allow(methods=["POST"])
     @cherrypy.tools.json_out()
     @cherrypy.tools.json_in()  # to parse JSON body
     def process_all_translations(self):
@@ -500,26 +488,38 @@ def graceful_shutdown(signum, frame):
     cherrypy.engine.exit()
 
 
+def server_config(project_root):
+    """
+    The CherryPy application config: the dashboard served from
+    `project_root`/dashboard and recordings from resources/input.
+    """
+    return {
+        "/": {
+            **request_guards.CONFIG,
+            "tools.sessions.on": True,
+            "tools.staticdir.on": True,
+            "tools.staticdir.dir": os.path.join(project_root, "dashboard"),
+            "tools.staticdir.index": "index.html",
+        },
+        "/upload_audio": {
+            "request.body.maxbytes": uploads.MAX_UPLOAD_BYTES,
+        },
+        "/resources/input/": {
+            "tools.staticdir.on": True,
+            "tools.staticdir.dir": os.path.join(
+                project_root, "resources", "input"
+            ),
+        },
+    }
+
+
 def speech_text_server():
     """
     Function to start the CherryPy server for audio analysis.
     """
     current_dir = os.path.dirname(os.path.abspath(__file__))
     project_root = os.path.abspath(os.path.join(current_dir, "../.."))
-    dashboard_dir = os.path.join(project_root, "dashboard")
-    input_dir = os.path.join(project_root, "resources", "input")
-    config = {
-        "/": {
-            "tools.sessions.on": True,
-            "tools.staticdir.on": True,
-            "tools.staticdir.dir": dashboard_dir,
-            "tools.staticdir.index": "index.html",
-        },
-        "/resources/input/": {
-            "tools.staticdir.on": True,
-            "tools.staticdir.dir": input_dir,
-        },
-    }
+    config = server_config(project_root)
     cherrypy.config.update({"server.socket_port": 8080})
 
     # Set up signal handler for graceful shutdown

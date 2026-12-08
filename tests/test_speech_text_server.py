@@ -29,28 +29,6 @@ import pytest
 from audioanalyser.modules import speech_text_server as sts
 
 
-@pytest.fixture
-def server():
-    return sts.SpeechTextAnalysisServer()
-
-
-@pytest.fixture
-def workspace(tmp_path, monkeypatch):
-    """A working directory laid out the way the endpoints expect."""
-    for relative in (
-        "dashboard",
-        "resources/input",
-        "resources/transcripts",
-        "resources/reports",
-        "resources/recommendations",
-        "resources/translations",
-    ):
-        (tmp_path / relative).mkdir(parents=True)
-    (tmp_path / "dashboard" / "index.html").write_text("<h1>dashboard</h1>")
-    monkeypatch.chdir(tmp_path)
-    return tmp_path
-
-
 class TestIndex:
     def test_serves_the_dashboard_file(self, server, workspace):
         handle = server.index()
@@ -428,6 +406,7 @@ class TestServerLifecycle:
         assert mount == "/"
         assert config["/"]["tools.staticdir.index"] == "index.html"
         assert config["/"]["tools.staticdir.dir"].endswith("dashboard")
+        assert config["/"]["tools.local_host.on"] is True
 
 
 class TestAudioPathContainment:

@@ -15,8 +15,10 @@
     <!-- endinject -->
     <!-- Layout styles -->
     <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="../../assets/css/audioanalyser.css">
     <!-- End layout styles -->
-    <link rel="shortcut icon" href="../../https://cloudcdn.pro/audioanalyser/v1/favicon.ico" />
+    <link rel="shortcut icon" href="https://cloudcdn.pro/audioanalyser/v1/favicon.ico" />
+    <script src="../../assets/js/theme.js"></script>
   </head>
   <body>
     <div class="container-scroller">
@@ -41,6 +43,13 @@
             </form>
           </div>
           <ul class="navbar-nav navbar-nav-right">
+            <li class="nav-item d-flex align-items-center">
+              <div class="theme-switcher" role="group" aria-label="Colour theme">
+                <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false" title="Light theme"><i class="mdi mdi-weather-sunny" aria-hidden="true"></i><span class="visually-hidden">Light theme</span></button>
+                <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false" title="Dark theme"><i class="mdi mdi-weather-night" aria-hidden="true"></i><span class="visually-hidden">Dark theme</span></button>
+                <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="false" title="System theme"><i class="mdi mdi-laptop" aria-hidden="true"></i><span class="visually-hidden">System theme</span></button>
+              </div>
+            </li>
             <li class="nav-item nav-profile dropdown">
               <a class="nav-link dropdown-toggle" id="profileDropdown" href="#" data-bs-toggle="dropdown" aria-expanded="false">
                 <div class="nav-profile-img">
@@ -220,6 +229,12 @@
                       <img src="https://cloudcdn.pro/audioanalyser/v1/icons/icon-microphone.svg" alt="Microphone" class="img-fluid" width="100" height="100" style="filter: hue-rotate(180deg);" />
                       <h2 class="text-center">Audio Folder Files List</h2>
                       <p class="card-description text-center">List of recorded audio files that are available for processing. This list will be updated automatically when new files are recorded or uploaded.</p>
+                      <label id="uploadZone" for="uploadInput" class="upload-zone d-block mt-3 p-4">
+                        <i class="mdi mdi-upload" aria-hidden="true"></i>
+                        Drop .wav recordings here, or click to choose them (up to 100 MB each)
+                        <input id="uploadInput" type="file" accept=".wav,audio/wav,audio/x-wav" multiple class="visually-hidden">
+                      </label>
+                      <ul id="uploadStatus" class="list-unstyled mt-2" role="status" aria-live="polite"></ul>
                       <!-- Table for Displaying Files -->
                       <table id="audioFilesTable" class="table mt-4">
                           <thead>
@@ -244,7 +259,7 @@
               <div class="card h-auto">
                 <div class="card-body text-center">
                   <h2 class="text-center">Audio Visualisation</h2>
-                  <p class="card-description text-center">The waveform, frequency spectrum and peaks of a recording. Play it to see the spectrum and waveform live.</p>
+                  <p class="card-description text-center">The waveform, frequency spectrum, levels and peaks of a recording. Play it to see the spectrum and waveform live.</p>
                   <div class="d-flex flex-wrap gap-2 justify-content-center align-items-center">
                     <label for="vizFile" class="form-label mb-0">Recording</label>
                     <select id="vizFile" class="form-select w-auto"></select>
@@ -260,7 +275,7 @@
                     <h3 class="h5 mt-4">Spectrum</h3>
                     <canvas id="vizSpectrum" width="1200" height="260" class="w-100 border" role="img" aria-label="Average frequency spectrum of the selected recording, 20 Hz to 20 kHz on a log scale; red squares mark the strongest peaks"></canvas>
                     <button type="button" class="btn btn-sm btn-outline-dark mt-2" data-viz-export="vizSpectrum">Export spectrum as PNG</button>
-                    <h3 class="h5 mt-4">Peaks</h3>
+                    <h3 class="h5 mt-4">Levels and peaks</h3>
                     <ul id="vizPeaks" class="list-unstyled"></ul>
                     <h3 class="h5 mt-4">Live</h3>
                     <canvas id="vizLive" width="1200" height="260" class="w-100 border" role="img" aria-label="Live spectrum and waveform while the recording plays"></canvas>
@@ -305,6 +320,7 @@
                   <pre id="textToSpeechResults" class="text-success fs-6"></pre>
                 </div>
               </div>
+            </div>
             </div>
             <!-- #End Row 3 -->
 
@@ -359,6 +375,7 @@
                       <p class="card-description text-center">The Sentiment Reports Service is a powerful tool that interprets and evaluates spoken interactions, delivering insightful and detailed customer sentiment analyses.</p>
                       <button onclick="showReports()" class="btn btn-block btn-lg fs-6 btn-danger">Show</button>
                       <button onclick="hideReports()" class="btn btn-block btn-lg fs-6 btn-outline-dark">Hide</button>
+                      <a href="/export_reports_csv" download class="btn btn-block btn-lg fs-6 btn-outline-dark">Export CSV</a>
                       <ul id="reportsList" class="text-start"></ul>
                     </div>
                   </div>
@@ -701,7 +718,7 @@
        */
       function processAllSpeechToText() {
           fetch('/process_all_speech_to_text', {
-              method: 'GET'
+              method: 'POST'
           })
           .then(response => {
               if (!response.ok) {
@@ -726,7 +743,7 @@
           console.log("processAllAnalysis() called");
           try {
               const response = await fetch('/process_text_analysis', {
-                  method: 'GET'
+                  method: 'POST'
               });
 
               if (!response.ok) {
@@ -748,7 +765,7 @@
       async function processAllRecommendations() {
           try {
               const response = await fetch('/generate_recommendations', {
-                  method: 'GET'
+                  method: 'POST'
               });
 
               if (!response.ok) {
@@ -1093,100 +1110,8 @@
     <!-- Custom js for this page -->
     <script src="../../assets/js/audio-visualiser.js"></script>
     <script src="../../assets/js/audio-visualiser-ui.js"></script>
+    <script src="../../assets/js/upload.js"></script>
     <!-- End custom js for this page -->
-  
-<style>
-/* Theme Mode Variables & Overrides */
-:root[data-theme-mode="light"], [data-theme-mode="light"] {
-  --bg-canvas: #fbfbfd !important;
-  --bg-surface: #ffffff !important;
-  --bg-subtle: #f5f5f7 !important;
-  --bg-glass: rgba(255, 255, 255, 0.85) !important;
-  --text-headline: #1d1d1f !important;
-  --text-body: #1d1d1f !important;
-  --border-hairline: rgba(0, 0, 0, 0.08) !important;
-  color-scheme: light !important;
-}
-
-:root[data-theme-mode="dark"], [data-theme-mode="dark"] {
-  --bg-canvas: #000000 !important;
-  --bg-surface: #161617 !important;
-  --bg-subtle: #1d1d1f !important;
-  --bg-glass: rgba(22, 22, 23, 0.85) !important;
-  --text-headline: #f5f5f7 !important;
-  --text-body: #f5f5f7 !important;
-  --border-hairline: rgba(255, 255, 255, 0.12) !important;
-  color-scheme: dark !important;
-}
-
-/* Theme Switcher Styles */
-.theme-switcher {
-  display: inline-flex;
-  gap: 2px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-hairline);
-  padding: 3px;
-  border-radius: 980px;
-}
-.theme-btn {
-  background: transparent;
-  border: none;
-  border-radius: 980px;
-  padding: 4px 7px;
-  color: var(--text-headline);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-  opacity: 0.65;
-}
-.theme-btn:hover {
-  opacity: 1;
-}
-.theme-btn.active {
-  background: var(--bg-surface);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
-  opacity: 1;
-}
-</style>
-
-<script>
-(function() {
-  // 1. Theme Switcher Engine (Light / Dark / System)
-  const storedTheme = localStorage.getItem('theme-mode') || 'system';
-  function applyTheme(mode) {
-    if (mode === 'system') {
-      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.setAttribute('data-theme-mode', isDark ? 'dark' : 'light');
-    } else {
-      document.documentElement.setAttribute('data-theme-mode', mode);
-    }
-    localStorage.setItem('theme-mode', mode);
-    document.querySelectorAll('.theme-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-theme-mode') === mode);
-    });
-  }
-  
-  applyTheme(storedTheme);
-  
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if ((localStorage.getItem('theme-mode') || 'system') === 'system') {
-      applyTheme('system');
-    }
-  });
-
-  document.addEventListener('DOMContentLoaded', () => {
-    applyTheme(localStorage.getItem('theme-mode') || 'system');
-    document.querySelectorAll('.theme-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const mode = btn.getAttribute('data-theme-mode');
-        applyTheme(mode);
-      });
-    });
-  });
-})();
-</script>
 
 </body>
 </html>

@@ -148,3 +148,31 @@ def full_env(clean_env, folders):
     for key, value in values.items():
         clean_env.setenv(key, value)
     return values
+
+
+# --------------------------------------------------------------------------
+# Dashboard server fixtures
+# --------------------------------------------------------------------------
+
+@pytest.fixture
+def server():
+    from audioanalyser.modules import speech_text_server
+
+    return speech_text_server.SpeechTextAnalysisServer()
+
+
+@pytest.fixture
+def workspace(tmp_path, monkeypatch):
+    """A working directory laid out the way the endpoints expect."""
+    for relative in (
+        "dashboard",
+        "resources/input",
+        "resources/transcripts",
+        "resources/reports",
+        "resources/recommendations",
+        "resources/translations",
+    ):
+        (tmp_path / relative).mkdir(parents=True)
+    (tmp_path / "dashboard" / "index.html").write_text("<h1>dashboard</h1>")
+    monkeypatch.chdir(tmp_path)
+    return tmp_path

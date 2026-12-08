@@ -8,6 +8,75 @@ and versions step by 0.0.1 per release. Releases before 0.0.8 are
 described on the
 [releases page](https://github.com/sebastienrousseau/audioanalyser.github.io/releases).
 
+## [0.0.10] - Unreleased
+
+### Added
+
+- CSV export of the text-analysis reports: the Export CSV button on the
+  Sentiment Reports card downloads `/export_reports_csv`, one row per
+  recording with its sentiment and scores, language, key phrases,
+  entities and whether it holds personal data. A cell that would start
+  a spreadsheet formula is prefixed with `'`, since the key phrases
+  come from whatever was said.
+- Drag-and-drop upload on the Tools page: drop `.wav` recordings on
+  the Audio Folder card, or click it to choose them. `POST
+  /upload_audio` keeps a file only if its name is plain ASCII ending in
+  `.wav`, its bytes start as RIFF/WAVE and it is at most 100 MB, and
+  never replaces a recording of the same name (409).
+- Light, dark and system themes for the dashboard, switched from the
+  navbar and remembered in the browser. The dark colours are CSS
+  overrides of the template; all text measures at least 4.5:1 against
+  its background.
+- The audio visualisation reports the recording's RMS level in dBFS and
+  how many samples sit at full scale. Clipping is counted per channel
+  before the channels are mixed, since mixing hides a one-channel clip.
+- The dashboard's HTTP API is documented in the reference page
+  (`_posts/documentation.md`), endpoint by endpoint, and a test fails
+  when the server and that list disagree.
+- `CONTRIBUTING.md`: reporting bugs and vulnerabilities, setting up, the
+  checks CI runs and what a new endpoint needs.
+
+### Security
+
+- The dashboard server answers only requests whose `Host` header is
+  `127.0.0.1` or `localhost` (any port) and returns 403 to the rest.
+  It already listened on loopback only, but a web page using DNS
+  rebinding reaches it under its own domain, which the browser sends
+  as `Host`; such a page could read recordings, transcripts and
+  reports, or start analysis runs. Noted in GHSA-mqgr-wrcj-62w2.
+- Requests that change something (POST and the like) are refused with
+  403 when the browser's `Origin` names another site. A page elsewhere
+  can post a form to `127.0.0.1` under the right `Host`, so the Host
+  check alone did not stop it from starting runs or, now, uploading.
+- Endpoints that start work (speech-to-text, text analysis,
+  recommendations, translations, recording, text-to-speech) accept POST
+  only and answer anything else with 405. The dashboard started three of
+  them with GET, which a page elsewhere can also send, through an image
+  or a link, with the right `Host` and no `Origin`: it could start
+  Azure runs that cost money.
+
+### Changed
+
+- Releases start from a signed annotated tag instead of every push to
+  `main`. `scripts/tag-release.sh` checks that nothing blocks the
+  release (open issues or Dependabot alerts, a red check) and pushes the
+  tag `audioanalyser v<version>` with the Highlights in its message;
+  the new `release.yml` workflow re-checks it, publishes to PyPI and
+  creates the release titled `audioanalyser <version>` with Highlights,
+  What's Changed, Checksums and Full Changelog, then checks what it
+  published. Before, CI made an unsigned lightweight tag, titled the
+  release `Release v<version>` and used the whole CHANGELOG as its notes.
+  The `build` job in `ci.yml` now only builds the packages, on every
+  run, and `TEMPLATE.md`, used only for those notes, is removed.
+
+### Fixed
+
+- The dashboard works on a phone. At 320px the navbar wrapped onto a
+  second row and pushed the sidebar toggle off-screen, and desktop
+  padding left about 170px for text; below 1200px the navbar no longer
+  overflows. On the Tools page a missing `</div>` nested every card row
+  inside the first, which narrowed the lower cards.
+
 ## [0.0.9] - 2026-12-07
 
 ### Security
@@ -94,4 +163,6 @@ described on the
   Documentation page's four scrollable tables shared one label. The
   table has headers, and post-build names each table after its heading.
 
-[0.0.8]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.7...feat/v0.0.8
+[0.0.10]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.9...feat/v0.0.10
+[0.0.9]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.8...v0.0.9
+[0.0.8]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.7...v0.0.8

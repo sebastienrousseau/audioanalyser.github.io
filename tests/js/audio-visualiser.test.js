@@ -138,3 +138,30 @@ test('spectralPeaks drops peaks more than rangeDb below the strongest', () => {
   const peaks = V.spectralPeaks(freqs, db, 5, 50, 20, 40);
   assert.deepEqual(peaks.map((p) => p.hz), [100, 300]);
 });
+
+test('rmsLevel of a full-scale sine is 1/sqrt(2), -3.01 dBFS', () => {
+  const level = V.rmsLevel(sine(1000, 1, 1));
+  assert.ok(Math.abs(level.rms - Math.SQRT1_2) < 1e-4);
+  assert.ok(Math.abs(level.dbfs - -3.01) < 0.01);
+});
+
+test('rmsLevel of a constant is its magnitude', () => {
+  assert.ok(Math.abs(V.rmsLevel(new Float32Array(8).fill(-0.5)).rms - 0.5) < 1e-9);
+});
+
+test('rmsLevel of silence or no samples is -Infinity dBFS', () => {
+  assert.equal(V.rmsLevel(new Float32Array(10)).dbfs, -Infinity);
+  assert.equal(V.rmsLevel(new Float32Array(0)).rms, 0);
+});
+
+test('clippedSamples counts full-scale samples in every channel', () => {
+  // 16-bit full scale decodes to 32767/32768 and -1.
+  const top = 32767 / 32768;
+  const left = Float32Array.of(0, top, 0.5, -1, -0.9999);
+  const right = Float32Array.of(1, 0, 0, 0, 0);
+  assert.equal(V.clippedSamples([left, right]), 3);
+});
+
+test('clippedSamples finds none below full scale', () => {
+  assert.equal(V.clippedSamples([sine(440, 0.99, 0.1)]), 0);
+});
