@@ -10,8 +10,7 @@ on:
       - main
       - "feat/*"
 
-# Read-only by default; only the release job writes, to create the
-# GitHub release and upload its assets.
+# Read-only: releases are published by release.yml.
 permissions:
   contents: read
 
@@ -132,137 +131,19 @@ jobs:
       - name: ❯ Run bandit 🔒
         run: bandit -c .bandit.yml -r audioanalyser/
 
-  # This job builds the distribution packages, and publishes them
-  # to PyPI
+  # Builds the distribution packages on every run, so a packaging break
+  # shows on the pull request. Publishing is release.yml's job, started
+  # by a signed release tag.
   build:
     needs: [version, pytest]
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      TWINE_USERNAME: __token__
-      TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
-      VERSION: ${{ needs.version.outputs.version }}
-      PKG_NAME: audioanalyser
     steps:
-      # fetch-depth 0 because the changelog runs `git describe --tags`, and
-      # the default shallow checkout fetches no tags at all.
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - name: ❯ Set up Python 🐍
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        id: python
         uses: actions/setup-python@v7
         with:
           python-version: "3.10"
-
-      # PyAudio has no Linux wheel; pip builds it from the sdist here too.
-      - name: ❯ Install PortAudio 🔊
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: sudo apt-get update && sudo apt-get install -y portaudio19-dev
-
-      # Install dependencies
-      - name: ❯ Install dependencies 📦
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+      - name: ❯ Build distribution packages 🧰
         run: |
           python -m pip install --upgrade pip setuptools wheel
-          python -m pip install -r requirements.txt
-
-      # Update the version number based on the setup.cfg file
-      - name: Update version number from setup.cfg file 📝
-        id: update-version
-        run: |
-          NEW_VERSION=$(grep -E '^version =' setup.cfg | cut -d '=' -f 2 | tr -d '[:space:]')
-          echo "VERSION=$NEW_VERSION" >> $GITHUB_ENV
-        shell: /bin/bash -e {0}
-
-      # Generate the changelog based on git log and template file
-      - name: Generate Changelog 📚
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: |
-          # Append version information to CHANGELOG.md
-          echo "## Release v${{ env.VERSION }} - $(date +'%Y-%m-%d')" >> ${{ github.workspace }}/CHANGELOG.md
-          # Copy content of template file to CHANGELOG.md
-          cat TEMPLATE.md >> ${{ github.workspace }}/CHANGELOG.md
-          # Append git log to CHANGELOG.md. Assigned rather than inlined
-          # into echo: a failure inside echo "$(...)" is swallowed, which is
-          # how this silently produced an empty changelog.
-          if previous_tag=$(git describe --tags --abbrev=0 2>/dev/null); then
-            range="${previous_tag}..HEAD"
-          else
-            echo "No previous tag; logging full history."
-            range="HEAD"
-          fi
-          git log --pretty=format:'%s' --reverse "$range" \
-            >> ${{ github.workspace }}/CHANGELOG.md
-          # Append empty line to CHANGELOG.md
-          echo "" >> ${{ github.workspace }}/CHANGELOG.md
-
-      # Build distribution packages
-      - name: ❯ Build distribution packages 🧰
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: |
           python setup.py sdist bdist_wheel
-
-      # Publish distribution packages to PyPI
-      - name: ❯ Publish distribution packages to PyPI 🚀
-        id: publish
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        uses: pypa/gh-action-pypi-publish@v1.14.3
-        with:
-          user: ${{ env.TWINE_USERNAME }}
-          password: ${{ env.TWINE_PASSWORD }}
-          packages_dir: dist
-          verify_metadata: true
-          skip_existing: true
-
-      # Append artifact links to the changelog
-      - name: Append Artifact Links 🔗
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: |
-          echo "" >> ${{ github.workspace }}/CHANGELOG.md
-          echo "## Artifacts 🎁" >> ${{ github.workspace }}/CHANGELOG.md
-          for filename in dist/*; do
-            link="$(basename "$filename")"
-            echo "* [$link](${{ env.RELEASES_URL }}/$link)" >> ${{ github.workspace }}/CHANGELOG.md
-          done
-        env:
-          RELEASES_URL: https://github.com/${{ github.repository }}/releases/download/v${{ env.VERSION }}
-
-      # Every push to main reaches this job, but only a version bump should
-      # produce a release. Without this guard the job tries to recreate an
-      # existing tag and fails with "already_exists".
-      - name: Check whether this version is already released 🔍
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        id: release_check
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if gh release view "v${VERSION}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "v${VERSION} is already released; skipping release creation."
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "v${VERSION} is new; a release will be created."
-          fi
-
-      # Creates the release and attaches dist/* in one step. Replaces
-      # actions/create-release@v1, which has been archived since 2021, and the
-      # hand-rolled curl upload that followed it: that loop appended ?name= to
-      # an upload_url still carrying its "{?name,label}" template suffix, so
-      # the request URL was malformed and asset upload never worked.
-      - name: Create Release 🚀
-        if: >-
-          github.ref == 'refs/heads/main' && github.event_name == 'push'
-          && steps.release_check.outputs.exists == 'false'
-        uses: softprops/action-gh-release@v3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: v${{ env.VERSION }}
-          name: Release v${{ env.VERSION }}
-          body_path: ${{ github.workspace }}/CHANGELOG.md
-          draft: false
-          prerelease: false
-          files: dist/*

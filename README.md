@@ -210,6 +210,16 @@ make screenshot  # render static/images/screenshot.png from the build
 `scripts/check-ssg-pin.py` fails when the pin is not the latest ssg
 release or differs from the version the workflows install.
 
+To release, merge the `feat/v<version>` pull request, then from an
+up-to-date `main` run `scripts/tag-release.sh HIGHLIGHTS_FILE`, where
+the file holds the release's 2 to 4 `* **Headline**: text` bullets.
+It refuses to tag while an issue or Dependabot alert is open or a check
+on `main` is not green, then pushes the signed annotated tag
+`audioanalyser v<version>`. `.github/workflows/release.yml` checks the
+tag again (GitHub must verify its signature), publishes to PyPI and
+creates the release `audioanalyser <version>` with notes written by
+`scripts/release_notes.py`, then checks the published title and notes.
+
 The website is served from Cloudflare Workers static assets
 (`wrangler.jsonc`, `.github/workflows/deploy-cloudflare.yml`): a pull
 request dry-runs the deploy, a push to a `feat/**` branch builds and
@@ -233,7 +243,9 @@ when the two differ.
 Audio goes to Azure AI Speech, and transcripts to Azure AI Language, Azure
 AI Translator and the recommendation provider you choose; results stay in
 local folders and SQLite. Keys live in `.env`, which `.gitignore`
-excludes. The website carries a strict Content Security Policy and
+excludes. The dashboard server listens on 127.0.0.1 and answers only
+requests addressed to `127.0.0.1` or `localhost`, so a web page cannot
+reach it through DNS rebinding. The website carries a strict Content Security Policy and
 Subresource Integrity hashes, checked on every build.
 
 Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).

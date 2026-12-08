@@ -1,0 +1,123 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Publishes a release when a maintainer pushes its tag with
+# scripts/tag-release.sh. The tag must be annotated, signed and verified
+# by GitHub, read "audioanalyser v<version>" with the release Highlights
+# below it, match every version file, and sit on main, with no issue
+# open. Then the package goes to PyPI and the GitHub release is created
+# as "audioanalyser <version>", with notes in the release standard's
+# shape (scripts/release_notes.py), and the published release is
+# checked against them.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      # fetch-depth 0: the notes need the previous tag and the merges since.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # The checkout can store an annotated tag as a lightweight one; fetch
+      # the tag object itself so its type and message are what was pushed.
+      - name: ❯ Fetch the tag object 🏷️
+        run: git fetch --force origin "refs/tags/${TAG}:refs/tags/${TAG}"
+
+      - name: ❯ Set up Python 🐍
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: ❯ Check the tag and version files 🔍
+        run: python scripts/release_notes.py check-tag "$TAG"
+
+      - name: ❯ Check GitHub verified the tag signature 🔏
+        run: |
+          sha=$(gh api "repos/${REPO}/git/refs/tags/${TAG}" --jq .object.sha)
+          verification=$(gh api "repos/${REPO}/git/tags/${sha}" \
+            --jq '"\(.verification.verified) \(.verification.reason)"')
+          if [ "${verification%% *}" != "true" ]; then
+            echo "::error::${TAG} signature not verified: ${verification}"
+            exit 1
+          fi
+
+      - name: ❯ Check the tag is on main 🌳
+        run: git merge-base --is-ancestor "$TAG" origin/main
+
+      # Dependabot alerts are checked by scripts/tag-release.sh before the
+      # tag is pushed: the workflow token cannot read them.
+      - name: ❯ Check no issue is open 📋
+        run: |
+          open=$(gh issue list --repo "$REPO" --state open --json number --jq length)
+          if [ "$open" -ne 0 ]; then
+            echo "::error::${open} open issue(s); release none until they close"
+            exit 1
+          fi
+
+      - name: ❯ Build distribution packages 🧰
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python setup.py sdist bdist_wheel
+
+      - name: ❯ Write the release notes 📝
+        run: |
+          previous=$(git describe --tags --abbrev=0 "${TAG}^")
+          git log --merges --format=%s "${previous}..${TAG}" \
+            | sed -n 's/^Merge pull request #\([0-9][0-9]*\) .*/\1/p' \
+            | while read -r number; do
+                gh pr view "$number" --repo "$REPO" --json title,author,url
+              done \
+            | jq -s . > "$RUNNER_TEMP/prs.json"
+          python scripts/release_notes.py notes "$TAG" "$previous" "$REPO" \
+            dist "$RUNNER_TEMP/prs.json" > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: ❯ Publish distribution packages to PyPI 🚀
+        uses: pypa/gh-action-pypi-publish@v1.14.3
+        with:
+          user: __token__
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          packages_dir: dist
+          verify_metadata: true
+          # A rerun after a later step failed finds the files already there.
+          skip_existing: true
+
+      - name: ❯ Create the GitHub release 📦
+        run: |
+          gh release create "$TAG" dist/* --repo "$REPO" --verify-tag \
+            --title "audioanalyser ${TAG#v}" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+
+      # The release standard's post-publish audit: the live title and notes
+      # must be exactly what was meant.
+      - name: ❯ Check the published release ✅
+        run: |
+          name=$(gh release view "$TAG" --repo "$REPO" --json name --jq .name)
+          body=$(gh release view "$TAG" --repo "$REPO" --json body --jq .body)
+          if [ "$name" != "audioanalyser ${TAG#v}" ]; then
+            echo "::error::release title is '${name}'"
+            exit 1
+          fi
+          # $(...) drops trailing newlines on both sides.
+          if [ "$body" != "$(cat "$RUNNER_TEMP/notes.md")" ]; then
+            diff "$RUNNER_TEMP/notes.md" <(printf '%s\n' "$body")
+            exit 1
+          fi

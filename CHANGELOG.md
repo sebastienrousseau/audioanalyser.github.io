@@ -19,6 +19,20 @@ described on the
   as `Host`; such a page could read recordings, transcripts and
   reports, or start analysis runs. Noted in GHSA-mqgr-wrcj-62w2.
 
+### Changed
+
+- Releases start from a signed annotated tag instead of every push to
+  `main`. `scripts/tag-release.sh` checks that nothing blocks the
+  release (open issues or Dependabot alerts, a red check) and pushes the
+  tag `audioanalyser v<version>` with the Highlights in its message;
+  the new `release.yml` workflow re-checks it, publishes to PyPI and
+  creates the release titled `audioanalyser <version>` with Highlights,
+  What's Changed, Checksums and Full Changelog, then checks what it
+  published. Before, CI made an unsigned lightweight tag, titled the
+  release `Release v<version>` and used the whole CHANGELOG as its notes.
+  The `build` job in `ci.yml` now only builds the packages, on every
+  run, and `TEMPLATE.md`, used only for those notes, is removed.
+
 ## [0.0.9] - 2026-12-07
 
 ### Security
