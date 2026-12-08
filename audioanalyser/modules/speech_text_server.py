@@ -63,6 +63,27 @@ def _not_found():
     return {"error": "No such recording"}
 
 
+def _text_files(folder, error):
+    """
+    The filename and content of each .txt file in `folder`, or a 500
+    with `error` when one cannot be read.
+    """
+    try:
+        items = []
+        for file_path in glob.glob(os.path.join(folder, "*.txt")):
+            with open(file_path, "r") as file:
+                items.append(
+                    {
+                        "filename": os.path.basename(file_path),
+                        "content": file.read(),
+                    }
+                )
+        return items
+    except IOError:
+        cherrypy.response.status = 500
+        return {"error": error}
+
+
 class SpeechTextAnalysisServer:
     """
     A CherryPy web server for speech-to-text and text analysis tasks.
@@ -333,26 +354,9 @@ class SpeechTextAnalysisServer:
         """
         Endpoint to retrieve a list of transcripts.
         """
-        outputs_folder = "./resources/transcripts/"
-        try:
-            # Find all transcript files in the Outputs folder
-            list_of_files = glob.glob(
-                os.path.join(outputs_folder, "*.txt")
-            )
-            transcripts = []
-            for file_path in list_of_files:
-                with open(file_path, "r") as file:
-                    content = file.read()
-                    transcripts.append(
-                        {
-                            "filename": os.path.basename(file_path),
-                            "content": content,
-                        }
-                    )
-            return transcripts
-        except IOError:
-            cherrypy.response.status = 500
-            return {"error": "Error reading transcript files."}
+        return _text_files(
+            "./resources/transcripts/", "Error reading transcript files."
+        )
 
     @cherrypy.expose
     @cherrypy.tools.json_out()
@@ -360,26 +364,9 @@ class SpeechTextAnalysisServer:
         """
         Endpoint to retrieve a list of reports.
         """
-        outputs_folder = "./resources/reports/"
-        try:
-            # Find all report files in the Outputs folder
-            list_of_files = glob.glob(
-                os.path.join(outputs_folder, "*.txt")
-            )
-            reports = []
-            for file_path in list_of_files:
-                with open(file_path, "r") as file:
-                    content = file.read()
-                    reports.append(
-                        {
-                            "filename": os.path.basename(file_path),
-                            "content": content,
-                        }
-                    )
-            return reports
-        except IOError:
-            cherrypy.response.status = 500
-            return {"error": "Error reading report files."}
+        return _text_files(
+            "./resources/reports/", "Error reading report files."
+        )
 
     @cherrypy.expose
     def export_reports_csv(self):
@@ -398,26 +385,9 @@ class SpeechTextAnalysisServer:
         """
         Endpoint to retrieve a list of summaries.
         """
-        outputs_folder = "./resources/recommendations/"
-        try:
-            # Find all report files in the Outputs folder
-            list_of_files = glob.glob(
-                os.path.join(outputs_folder, "*.txt")
-            )
-            reports = []
-            for file_path in list_of_files:
-                with open(file_path, "r") as file:
-                    content = file.read()
-                    reports.append(
-                        {
-                            "filename": os.path.basename(file_path),
-                            "content": content,
-                        }
-                    )
-            return reports
-        except IOError:
-            cherrypy.response.status = 500
-            return {"error": "Error reading report files."}
+        return _text_files(
+            "./resources/recommendations/", "Error reading report files."
+        )
 
     @cherrypy.expose
     @cherrypy.tools.json_out()
@@ -425,26 +395,9 @@ class SpeechTextAnalysisServer:
         """
         Endpoint to retrieve a list of translations.
         """
-        outputs_folder = "./resources/translations/"
-        try:
-            # Find all report files in the Outputs folder
-            list_of_files = glob.glob(
-                os.path.join(outputs_folder, "*.txt")
-            )
-            reports = []
-            for file_path in list_of_files:
-                with open(file_path, "r") as file:
-                    content = file.read()
-                    reports.append(
-                        {
-                            "filename": os.path.basename(file_path),
-                            "content": content,
-                        }
-                    )
-            return reports
-        except IOError:
-            cherrypy.response.status = 500
-            return {"error": "Error reading report files."}
+        return _text_files(
+            "./resources/translations/", "Error reading report files."
+        )
 
     @cherrypy.expose
     @cherrypy.tools.json_out()
