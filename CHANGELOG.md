@@ -8,7 +8,7 @@ and versions step by 0.0.1 per release. Releases before 0.0.8 are
 described on the
 [releases page](https://github.com/sebastienrousseau/audioanalyser.github.io/releases).
 
-## [0.0.10] - Unreleased
+## [0.0.10] - 2026-12-08
 
 ### Added
 
