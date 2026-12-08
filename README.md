@@ -220,9 +220,11 @@ the file holds the release's 2 to 4 `* **Headline**: text` bullets.
 It refuses to tag while an issue or Dependabot alert is open or a check
 on `main` is not green, then pushes the signed annotated tag
 `audioanalyser v<version>`. `.github/workflows/release.yml` checks the
-tag again (GitHub must verify its signature), publishes to PyPI and
-creates the release `audioanalyser <version>` with notes written by
-`scripts/release_notes.py`, then checks the published title and notes.
+tag again (GitHub must verify its signature), publishes to PyPI with
+Trusted Publishing (no stored token: PyPI trusts `release.yml` in the
+`pypi` environment) and creates the release `audioanalyser <version>`
+with notes written by `scripts/release_notes.py`, then checks the
+published title and notes.
 
 The website is served from Cloudflare Workers static assets
 (`wrangler.jsonc`, `.github/workflows/deploy-cloudflare.yml`): a pull

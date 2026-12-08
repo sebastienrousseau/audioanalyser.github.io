@@ -85,8 +85,8 @@ get 403. Paths are relative to the folder the server was started in.
 | Endpoint | Method | Does | Returns |
 | :--- | :--- | :--- | :--- |
 | `/list_audio_files` | GET | Lists the `.wav` files in `resources/input` | JSON list of `{"name", "full_path"}` |
-| `/serve_audio?filename=<name>` | GET | Streams one recording | `audio/wav`; 404 if the name is not a `.wav` file directly in `resources/input` |
-| `/download_audio?filename=<name>` | GET | The same file as a download | `application/octet-stream` with `Content-Disposition: attachment`; 404 as above |
+| `/serve_audio?filename=<name>` | GET | Streams one recording | `audio/wav`; 404 `{"error"}` if the name is not a `.wav` file directly in `resources/input` |
+| `/download_audio?filename=<name>` | GET | The same file as a download | `application/octet-stream` with `Content-Disposition: attachment`; 404 `{"error"}` as above |
 | `/upload_audio` | POST | Adds a recording, sent as multipart field `file` | 201 `{"result", "name"}`; 400 for a name that is not plain ASCII ending in `.wav`, 415 if the bytes are not RIFF/WAVE, 409 if the name is taken, 413 over 100 MB |
 | `/record_audio` | POST | Records from the microphone with the recording defaults | `{"result", "recorded_file", "logs"}`; 500 `{"error"}` |
 | `/text_to_speech?text=<text>&name=<name>` | POST | Speaks the text with Azure AI Speech and saves it; optional `language` (default `en-GB`) and `voice_name` (default `en-GB-RyanNeural`) | `{"result", "logs"}`; 500 `{"error"}` |

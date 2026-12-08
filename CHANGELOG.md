@@ -8,6 +8,26 @@ and versions step by 0.0.1 per release. Releases before 0.0.8 are
 described on the
 [releases page](https://github.com/sebastienrousseau/audioanalyser.github.io/releases).
 
+## [0.0.11] - Unreleased
+
+### Changed
+
+- Releases publish to PyPI through Trusted Publishing: `release.yml`
+  runs in the `pypi` environment and proves itself to PyPI with a
+  short-lived GitHub token instead of the stored `PYPI_API_TOKEN`, so
+  there is no long-lived token to leak, and the packages carry signed
+  attestations. The PyPI publish step's inputs use their current
+  kebab-case names.
+
+### Fixed
+
+- `/serve_audio` and `/download_audio` answer a missing or unreadable
+  recording with a JSON `{"error"}` body, like the other endpoints,
+  instead of the bare text `error`.
+- Light-theme text the template drew below the WCAG AA contrast of
+  4.5:1 now passes: chart legends (2.65:1), the footer (2.43:1), card
+  descriptions (3.88:1) and breadcrumb links (4.12:1).
+
 ## [0.0.10] - 2026-12-08
 
 ### Added
@@ -163,6 +183,7 @@ described on the
   Documentation page's four scrollable tables shared one label. The
   table has headers, and post-build names each table after its heading.
 
-[0.0.10]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.9...feat/v0.0.10
+[0.0.11]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.10...feat/v0.0.11
+[0.0.10]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.9...v0.0.10
 [0.0.9]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.8...v0.0.9
 [0.0.8]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.7...v0.0.8
