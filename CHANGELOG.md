@@ -8,7 +8,7 @@ and versions step by 0.0.1 per release. Releases before 0.0.8 are
 described on the
 [releases page](https://github.com/sebastienrousseau/audioanalyser.github.io/releases).
 
-## [0.0.12] - Unreleased
+## [0.0.12] - 2026-12-12
 
 ### Changed
 
@@ -195,7 +195,7 @@ described on the
   Documentation page's four scrollable tables shared one label. The
   table has headers, and post-build names each table after its heading.
 
-[0.0.12]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.11...feat/v0.0.12
+[0.0.12]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.11...v0.0.12
 [0.0.11]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.10...v0.0.11
 [0.0.10]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.9...v0.0.10
 [0.0.9]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.8...v0.0.9
