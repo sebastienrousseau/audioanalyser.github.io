@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "audioanalyser"
-version = "0.0.11"
+version = "0.0.12"
 description = "Audio Analyser: Leverages the power of Microsoft Azure's advanced AI services to transform your audio data into valuable insight reports in no time through automatic speech-to-text, text analysis, and recommendations."
 authors = ["Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"]
 license = "Apache Software License"
@@ -17,7 +17,7 @@ azure-common = "1.1.28"
 azure-core = "1.41.0"
 cherrypy = "18.10.0"
 datetime = "5.4"
-openai="3.46.0"
+openai="3.65.0"
 pyaudio = "0.2.14"
 python = "^3.10"
 python-dotenv="1.2.4"
@@ -39,10 +39,10 @@ urllib3 = ">=2.8.0"
 optional = true
 
 [tool.poetry.group.anthropic.dependencies]
-anthropic = ">=2.14.0"
+anthropic = ">=2.17.0"
 # Floor for a transitive dependency of the SDK with a published advisory,
 # so no affected version can resolve: opentelemetry-api GHSA-mf5v-w3w3-f6cg.
-opentelemetry-api = ">=1.45.2"
+opentelemetry-api = ">=1.46.1"
 
 [tool.poetry.group.gemini]
 optional = true

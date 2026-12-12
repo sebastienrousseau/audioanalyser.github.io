@@ -8,6 +8,18 @@ and versions step by 0.0.1 per release. Releases before 0.0.8 are
 described on the
 [releases page](https://github.com/sebastienrousseau/audioanalyser.github.io/releases).
 
+## [0.0.12] - Unreleased
+
+### Changed
+
+- Dependencies: openai 3.46.0 to 3.65.0, anthropic 2.16.0 to 2.20.0,
+  opentelemetry-api 1.45.3 to 1.46.1, idna 3.18 to 3.22, jiter 0.16.0
+  to 0.18.0 (0.19.0 on Python 3.11 and later), propcache 0.5.2 to
+  0.5.4, pygments 2.20.0 to 2.21.0, tempora 5.12.0 to 5.13.0 and
+  zope-interface 8.5 to 8.6 (8.7 on Python 3.11 and later). The floors
+  in `pyproject.toml` rise for openai, anthropic and opentelemetry-api.
+  `requirements.txt` is exported from the new lock, as before.
+
 ## [0.0.11] - 2026-12-08
 
 ### Changed
@@ -183,6 +195,7 @@ described on the
   Documentation page's four scrollable tables shared one label. The
   table has headers, and post-build names each table after its heading.
 
+[0.0.12]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.11...feat/v0.0.12
 [0.0.11]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.10...v0.0.11
 [0.0.10]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.9...v0.0.10
 [0.0.9]: https://github.com/sebastienrousseau/audioanalyser.github.io/compare/v0.0.8...v0.0.9
