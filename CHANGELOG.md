@@ -8,6 +8,14 @@ and versions step by 0.0.1 per release. Releases before 0.0.8 are
 described on the
 [releases page](https://github.com/sebastienrousseau/audioanalyser.github.io/releases).
 
+## [Unreleased]
+
+### Changed
+
+- The Cloudflare Workers say what they are: `audioanalyser` is now `audioanalyser-site` and
+  `audioanalyser-preview` is now `audioanalyser-site-preview`. The route and the site are
+  unchanged.
+
 ## [0.0.12] - 2026-12-12
 
 ### Changed
