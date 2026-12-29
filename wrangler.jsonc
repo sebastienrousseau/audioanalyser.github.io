@@ -4,7 +4,7 @@
 // only; the production environment takes over audioanalyser.co, and
 // redirects www and the former audioanalyser.pro to it (worker/index.js).
 {
-  "name": "audioanalyser-preview",
+  "name": "audioanalyser-site-preview",
   "compatibility_date": "2026-11-30",
   "main": "worker/index.js",
   "assets": {
@@ -19,7 +19,7 @@
   "preview_urls": false,
   "env": {
     "production": {
-      "name": "audioanalyser",
+      "name": "audioanalyser-site",
       "workers_dev": false,
       "routes": [
         { "pattern": "audioanalyser.co/*", "zone_name": "audioanalyser.co" },
