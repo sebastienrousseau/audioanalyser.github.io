@@ -192,13 +192,13 @@ attrs==26.1.0 ; python_version >= "3.10" and python_version < "4.0" \
 azure-ai-textanalytics==5.4.0 ; python_version >= "3.10" and python_version < "4.0" \
     --hash=sha256:1e36b1a0c67f274d62b5e37d999d3414cc8dfc70f09c2e6e67905c05723787c9 \
     --hash=sha256:5cadfdcd187fabcd75777c9b1d0472ac82898e803712b6dd043c7ae4d017b4e0
-azure-cognitiveservices-speech==1.53.1 ; python_version >= "3.10" and python_version < "4.0" \
-    --hash=sha256:51d437cf90f7f838e494111e391c2e6fd35b5be3d3020b13f0edf5932b617236 \
-    --hash=sha256:64b6b4ea96646066dfb53b56e50ce8229ac6d22e8e188a73827ccb50136d2a78 \
-    --hash=sha256:6ca1a8a0a52937776203a7b1de6acb9eee213efe7375bb91844976e4467c5481 \
-    --hash=sha256:7aea6e52fa828c2e0991a682c6f601a543b72bf4f35adfff00971bcf8d651418 \
-    --hash=sha256:9322a366001f9a353ee46bf498daf4768129f2b1dcf77866ffaae28c3a64b140 \
-    --hash=sha256:afe9e6859ebff6d6a9b303be02fbd1da1e64362baa60148b410b936ed1271a93
+azure-cognitiveservices-speech==1.53.2 ; python_version >= "3.10" and python_version < "4.0" \
+    --hash=sha256:1397c3fe9754c985e64f3aa0c6f6f184545dedb149f2714a6e4820adddf90fd1 \
+    --hash=sha256:4ecc6827c0ec4231eb0f24f1fd2daa68ac40bb78d01cb970fbb0bbd6ee46519a \
+    --hash=sha256:d2c54be1c79a897343013e381bdd7025b0b2a7d7502a1bce5d8c957f45424092 \
+    --hash=sha256:db3aef790e556adb3227d33e32d0b86893d245e55787a5d811f91ef3475cf4be \
+    --hash=sha256:f7f713da21a4098a38a9d98b5e2ccf23a05720f3b3e763877c1407d3ecd30ea0 \
+    --hash=sha256:fa0ff4ace908e45434eee9a9ce77161ebd30078ec95f49ff453e2e625896b427
 azure-common==1.1.28 ; python_version >= "3.10" and python_version < "4.0" \
     --hash=sha256:4ac0cd3214e36b6a1b6a442686722a5d8cc449603aa833f3f0f40bda836704a3 \
     --hash=sha256:5c12d3dcf4ec20599ca6b0d3e09e86e146353d443e7fcc050c9a19c1f9df20ad
@@ -1276,9 +1276,9 @@ pydantic-core==2.50.5 ; python_version >= "3.10" and python_version < "4.0" \
 pydantic==2.14.4 ; python_version >= "3.10" and python_version < "4.0" \
     --hash=sha256:653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc \
     --hash=sha256:7c19f1d46f8accf55a4617a6116e1ade64840870f397b846a2c53fb9019414ba
-pygments==2.21.0 ; python_version >= "3.10" and python_version < "4.0" \
-    --hash=sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9 \
-    --hash=sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c
+pygments==2.21.1 ; python_version >= "3.10" and python_version < "4.0" \
+    --hash=sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6 \
+    --hash=sha256:53c6f74de0141a082ac434e208b3f467b4698804b75b40e5e1570f331b04243d
 python-dateutil==2.9.0.post0 ; python_version >= "3.10" and python_version < "4.0" \
     --hash=sha256:37dd54208da7e1cd875388217d5e00ebd4179249f90fb72437e91a35459a0ad3 \
     --hash=sha256:a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427
@@ -1309,9 +1309,9 @@ sniffio==1.3.1 ; python_version >= "3.10" and python_version < "4.0" \
 tempora==5.13.0 ; python_version >= "3.10" and python_version < "4.0" \
     --hash=sha256:1e6fe03d8c9ccec557e58f18bf3743e6c1a7b09b32bcda07b73be233ef5b24c1 \
     --hash=sha256:bf5eae4209e0f320778bf375240dcac800f7eb8e838eafee77a349723fca343b
-tqdm==4.70.1 ; python_version >= "3.10" and python_version < "4.0" \
-    --hash=sha256:c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73 \
-    --hash=sha256:cefd0eca11b2a37a3aee776544d4f4ae913f02688135b5556b8788dfa474afc4
+tqdm==4.70.2 ; python_version >= "3.10" and python_version < "4.0" \
+    --hash=sha256:5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e \
+    --hash=sha256:ade66c02b42aad5b97ae4ac56d6a3811e1bba404be081ae325e95d510f39079c
 truststore==0.10.5 ; python_version >= "3.10" and python_version < "4.0" and sys_platform != "emscripten" \
     --hash=sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd \
     --hash=sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c
@@ -1330,9 +1330,9 @@ typing-extensions==4.16.0 ; python_version >= "3.10" and python_version < "4.0" 
 typing-inspection==0.4.5 ; python_version >= "3.10" and python_version < "4.0" \
     --hash=sha256:7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7 \
     --hash=sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39
-urllib3==2.8.0 ; python_version >= "3.10" and python_version < "4.0" \
-    --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3 \
-    --hash=sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63
+urllib3==2.8.1 ; python_version >= "3.10" and python_version < "4.0" \
+    --hash=sha256:12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435 \
+    --hash=sha256:e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95
 yarl==1.25.1 ; python_version >= "3.10" and python_version < "4.0" \
     --hash=sha256:0136d640dfa9b0523853e411430a99f8a91eca85774c6420285a33b755bc6de3 \
     --hash=sha256:03dd38de09bc213e9a8b29761eec33ee1d5318dac0e49d8af36e4d27830e23a7 \

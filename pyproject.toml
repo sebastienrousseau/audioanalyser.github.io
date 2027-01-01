@@ -17,10 +17,10 @@ azure-common = "1.1.28"
 azure-core = "1.41.0"
 cherrypy = "18.10.0"
 datetime = "5.4"
-openai="3.74.1"
+openai="3.76.1"
 pyaudio = "0.2.14"
 python = "^3.10"
-python-dotenv="1.2.4"
+python-dotenv="1.2.5"
 requests = "2.34.2"
 tqdm = "4.70.2"
 # Floors for transitive dependencies with published advisories, so no
@@ -39,7 +39,7 @@ urllib3 = ">=2.8.1"
 optional = true
 
 [tool.poetry.group.anthropic.dependencies]
-anthropic = ">=2.23.0"
+anthropic = ">=2.25.0"
 # Floor for a transitive dependency of the SDK with a published advisory,
 # so no affected version can resolve: opentelemetry-api GHSA-mf5v-w3w3-f6cg.
 opentelemetry-api = ">=1.46.2"
